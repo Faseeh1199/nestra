@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NESTRA — Live Smart. Share More.
 
-## Getting Started
+A campus lifestyle & sharing marketplace for NUST students: **Stay · Rent · Swap · Buy & Sell · Donate · Care & Cleaning**, tied together by an inspection-based trust system.
 
-First, run the development server:
+Built with Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · shadcn-style components · Lucide · Supabase (Postgres, Auth, Storage, RLS).
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no Supabase keys the app runs in **demo mode**: fictional sample listings are shown, a banner says so, and any requests you make are kept only in your browser (visible in `/dashboard`). Nothing pretends to reach a server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Go live with Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Supabase project and copy `.env.example` → `.env.local`; fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Apply the migrations in `supabase/migrations/` (`supabase db push`, or paste them into the SQL editor in order).
+3. **Confirm the accepted NUST e-mail domains with NUST IT**, then set them in both `NESTRA_ALLOWED_EMAIL_DOMAINS` and `platform_settings.allowed_email_domains`. Registration is closed until you do — no domain is assumed.
+4. Make yourself an admin: `insert into user_roles (user_id, role) values ('<your-uuid>', 'super_admin');`
+5. In Supabase Auth settings, enable e-mail confirmation and set the redirect URL to `<site>/auth/callback`.
 
-## Learn More
+## What's where
 
-To learn more about Next.js, take a look at the following resources:
+| Path | Purpose |
+|---|---|
+| `src/app/page.tsx` | Editorial homepage (hero, six category banners, rails, impact, reviews, FAQ) |
+| `src/app/{stay,rent,swap,shop,donate,care}` | Browse pages with URL-driven filters + detail pages with each workflow |
+| `src/app/search` | Universal search across all six modules |
+| `src/app/sell` | Create sale / rental / swap / donation listings (go to admin review) |
+| `src/app/dashboard` | Student dashboard: listings, sent/received requests, accept/decline, disputes, favourites, notifications, profile |
+| `src/app/admin` | Ops dashboard: stats, inspection builder with live weighted score, configurable weights, approvals, roles |
+| `src/app/actions.ts` | All server actions (zod validation, server-side price recomputation, RLS-backed writes) |
+| `src/lib/data/` | Data access: Supabase when configured, labelled sample data otherwise |
+| `src/lib/inspection.ts` | Category-specific inspection templates and weighted scoring |
+| `supabase/migrations/` | 24+ tables, enums, indexes, triggers, notifications, RLS policies, storage buckets, template seed |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Trust & honesty rules built in
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Inspection badges render **only** for approved inspection reports; inspection score, student reviews and seller-stated condition are shown as three separate signals.
+- "Verified visit" on accommodation is written only by staff (DB trigger blocks providers from setting it).
+- Specialist cleaning services (e.g. internal electronics) are hidden and blocked by a DB constraint until a qualified provider is confirmed.
+- Donation impact numbers are computed from completed donations (`donation_impact` view) — never hard-coded.
+- No cart or payment gateway: purchases are request-to-buy; payments are coordinated between students (or the NESTRA desk for managed rentals).
+- Contact numbers stay private; `get_contact_for()` releases them only after a request is accepted.
+- Rental double-booking is prevented by a Postgres exclusion constraint on confirmed date ranges, as well as in the calendar UI.
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Photography is hot-linked from Unsplash as placeholder imagery; a branded fallback appears if an image fails. Replace with your own photos (Supabase Storage) before launch.
+- Policies under `/policies/*` are drafts and need legal review.
