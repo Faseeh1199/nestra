@@ -102,20 +102,32 @@ function reviewSummary(rows: Row[] | undefined) {
   const list = rows ?? [];
   return { average: list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : null, count: list.length };
 }
+/** Public, non-sensitive profile fields (name, school, verified badge) via the public_profiles view. */
+async function ownersFor(ids: string[]) {
+  const unique = [...new Set(ids.filter(Boolean))];
+  const map = new Map<string, Row>();
+  if (!unique.length) return map;
+  const sb = (await getSupabase())!;
+  const { data } = await sb.from("public_profiles").select("id,full_name,school,student_verified,created_at").in("id", unique);
+  (data ?? []).forEach((p: Row) => map.set(p.id, p));
+  return map;
+}
 const REPORT_SELECT = "inspection_reports(id,status,inspected_on,inspection_team,notes,photos,inspection_templates(key),inspection_scores(score,note,inspection_criteria(key,label,weight)))";
 
 async function sbItems(type: "sale" | "rent" | "swap" | "donation"): Promise<Listing[]> {
   const sb = (await getSupabase())!;
-  const extra = type === "swap" ? ",swap_listings(*)" : type === "donation" ? ",donations(*),donation_requests:donations(donation_requests(count))" : type === "rent" ? ",rental_requests(start_date,end_date,status)" : "";
+  const extra = type === "swap" ? ",swap_listings(*)" : type === "donation" ? ",donations(*)" : type === "rent" ? ",rental_requests(start_date,end_date,status)" : "";
   const { data, error } = await sb
     .from("items")
-    .select(`*,item_images(storage_path,position),owner:public_profiles!items_owner_id_fkey(*),reviews(rating),${REPORT_SELECT}${extra}`)
+    .select(`*,item_images(storage_path,position),reviews(rating),${REPORT_SELECT}${extra}`)
     .eq("listing_type", type)
     .in("status", ["active", "reserved", ...(type === "donation" ? ["completed"] : [])])
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw new Error(error.message);
+  const owners = await ownersFor((data ?? []).map((r: Row) => r.owner_id));
   return (data ?? []).map((r: Row) => {
+    r.owner = owners.get(r.owner_id) ?? null;
     const base = {
       id: r.id, title: r.title, category: r.category, description: r.description,
       images: (r.item_images ?? []).sort((a: Row, b: Row) => a.position - b.position).map((i: Row) => storageUrl(i.storage_path)),
@@ -137,9 +149,11 @@ async function sbItems(type: "sale" | "rent" | "swap" | "donation"): Promise<Lis
 async function sbStays(): Promise<StayListing[]> {
   const sb = (await getSupabase())!;
   const { data, error } = await sb.from("accommodation_listings")
-    .select(`*,owner:public_profiles!accommodation_listings_provider_id_fkey(*),reviews(rating),${REPORT_SELECT}`)
+    .select(`*,reviews(rating),${REPORT_SELECT}`)
     .eq("status", "active").order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
+  const owners = await ownersFor((data ?? []).map((r: Row) => r.provider_id));
+  (data ?? []).forEach((r: Row) => { r.owner = owners.get(r.provider_id) ?? null; });
   const label = { boys: "Boys' hostel", girls: "Girls' hostel", mixed: "Private room" } as const;
   return (data ?? []).map((r: Row) => ({
     id: r.id, module: "stay", title: r.name, category: r.room_type === "paying_guest" ? "Paying guest" : r.term === "short" ? "Short-term" : label[r.gender as keyof typeof label],
@@ -155,8 +169,10 @@ async function sbStays(): Promise<StayListing[]> {
 async function sbServices(): Promise<CareService[]> {
   const sb = (await getSupabase())!;
   const { data, error } = await sb.from("cleaning_services")
-    .select(`*,owner:public_profiles!cleaning_services_provider_id_fkey(*),reviews(rating),${REPORT_SELECT}`).eq("status", "active");
+    .select(`*,reviews(rating),${REPORT_SELECT}`).eq("status", "active");
   if (error) throw new Error(error.message);
+  const owners = await ownersFor((data ?? []).map((r: Row) => r.provider_id));
+  (data ?? []).forEach((r: Row) => { r.owner = owners.get(r.provider_id) ?? null; });
   return (data ?? []).map((r: Row) => ({
     id: r.id, module: "care", title: r.name, category: r.category, description: r.description, images: (r.images ?? []).map(storageUrl),
     location: r.service_location, createdAt: r.created_at, owner: owner(r.owner), price: r.base_price, duration: r.duration_label,

@@ -60,16 +60,20 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
   const parsed = registerSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return fieldErrors(parsed.error);
   const d = parsed.data;
-  const domains = allowedEmailDomains();
   const domain = d.email.split("@")[1];
-  if (domains.length && !domains.includes(domain)) {
-    return { ok: false, fieldErrors: { email: `Use your NUST e-mail (${domains.map((x) => "@" + x).join(", ")}).` } };
-  }
   if (!isSupabaseConfigured()) {
+    const domains = allowedEmailDomains();
+    if (domains.length && !domains.includes(domain)) return { ok: false, fieldErrors: { email: `Use your NUST e-mail (${domains.map((x) => "@" + x).join(", ")}).` } };
     return demoOk("Demo mode: your details passed validation, but no account was created because the database is not connected.");
   }
-  if (!domains.length) {
-    return { ok: false, error: "Registration is not open yet: accepted NUST e-mail domains have not been configured by the administrator." };
+  // The accepted domains live in the database (editable in Admin → Settings) and are enforced again by a DB trigger.
+  const sbSettings = (await getSupabase())!;
+  const { data: settings } = await sbSettings.from("platform_settings").select("allowed_email_domains,allowlisted_emails,enforce_email_domains").maybeSingle();
+  const domains: string[] = settings?.allowed_email_domains ?? [];
+  const allowlisted = (settings?.allowlisted_emails ?? []).includes(d.email);
+  if (settings?.enforce_email_domains !== false && !allowlisted) {
+    if (!domains.length) return { ok: false, error: "Registration is not open yet: the administrator hasn't set the accepted NUST e-mail domains." };
+    if (!domains.includes(domain)) return { ok: false, fieldErrors: { email: `Use your NUST e-mail (${domains.map((x) => "@" + x).join(", ")}).` } };
   }
   const sb = (await getSupabase())!;
   const { password, email, ...meta } = d;
@@ -395,4 +399,19 @@ export async function saveWeightsAction(input: { templateKey: string; weights: R
   }
   await sb.from("activity_logs").insert({ actor_id: user.id, action: "inspection.weights_updated", entity_type: "inspection_template", entity_id: tpl.id, details: input.weights });
   return { ok: true, message: "Weights updated." };
+}
+
+/* =============================================================== SELLER: MY ADS */
+export async function setMyListingStatusAction(input: { id: string; status: "paused" | "active" | "completed" | "archived" | "delete" }): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return demoOk("Demo mode: change shown in this browser only.");
+  const auth = await requireUser(); if (auth.error) return auth.error;
+  const sb = (await getSupabase())!;
+  // RLS limits this to the owner's own items; a DB trigger stops owners approving their own ads.
+  const q = input.status === "delete"
+    ? sb.from("items").delete().eq("id", input.id).eq("owner_id", auth.user.id)
+    : sb.from("items").update({ status: input.status }).eq("id", input.id).eq("owner_id", auth.user.id);
+  const { error } = await q;
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: true, message: { paused: "Ad paused — hidden from buyers.", active: "Ad is live again.", completed: "Marked as sold. Congratulations!", archived: "Ad archived.", delete: "Ad deleted." }[input.status] };
 }

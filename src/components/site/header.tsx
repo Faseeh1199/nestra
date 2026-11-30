@@ -165,6 +165,13 @@ export function Header({ signedIn, demo }: { signedIn: boolean; demo: boolean })
       </div>
 
       <SearchOverlay open={searching} onClose={() => setSearching(false)} />
+
+      {/* Mobile "Sell" button, always within thumb reach */}
+      {!pathname.startsWith("/sell") && (
+        <Link href="/sell" className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-forest px-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] xl:hidden">
+          <Plus className="h-4 w-4" /> Sell
+        </Link>
+      )}
     </>
   );
 }

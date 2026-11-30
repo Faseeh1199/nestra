@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import type { DashData, DashRequest, ReqKind } from "@/lib/data/dashboard";
 import { useActivity, useWishlist, setActivityStatus, clearActivity, type Activity } from "@/lib/local-store";
-import { updateRequestStatusAction, signOutAction, openDisputeAction } from "@/app/actions";
+import { updateRequestStatusAction, signOutAction, openDisputeAction, setMyListingStatusAction } from "@/app/actions";
 import { Photo } from "@/components/photo";
 import { EmptyState } from "@/components/section";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ export function DashboardView({ demo, data, initialTab }: { demo: boolean; data:
     [demo, activity, data],
   );
   const listings = demo
-    ? activity.filter((a) => a.kind === "listing").map((a) => ({ id: a.id, title: a.title, type: a.detail.split(" ")[1] ?? "item", status: a.status, createdAt: a.createdAt, href: "#" }))
+    ? activity.filter((a) => a.kind === "listing").map((a) => ({ id: a.id, kind: "item" as const, title: a.title, type: a.detail.split(" ")[1] ?? "item", status: a.status, createdAt: a.createdAt, href: "#", reason: null }))
     : data?.listings ?? [];
   const name = data?.profile?.full_name || (demo ? "Demo student" : "Student");
   const roles = data?.roles ?? (demo ? ["student"] : []);
@@ -85,6 +85,7 @@ export function DashboardView({ demo, data, initialTab }: { demo: boolean; data:
           <p className="mt-1 text-sm text-stone">{roles.map((r) => r.replace("_", " ")).join(" · ")}{data?.profile?.student_verified ? " · Verified student" : ""}</p>
         </div>
         <div className="flex gap-2">
+          {roles.some((r) => r === "admin" || r === "super_admin" || r === "inspector") && <Button asChild variant="outline"><Link href="/admin">Admin panel</Link></Button>}
           <Button asChild><Link href="/sell"><Plus className="h-4 w-4" />New listing</Link></Button>
           {!demo && <form action={signOutAction}><Button variant="outline" type="submit"><LogOut className="h-4 w-4" />Sign out</Button></form>}
         </div>
@@ -122,12 +123,7 @@ export function DashboardView({ demo, data, initialTab }: { demo: boolean; data:
             </div>
           )}
           {tab === "listings" && (
-            listings.length ? (
-              <table className="w-full border border-line bg-white text-sm">
-                <thead className="bg-sage-mist text-left text-[11px] uppercase tracking-[0.12em] text-stone"><tr><th className="p-3">Listing</th><th className="p-3">Type</th><th className="p-3">Status</th><th className="hidden p-3 sm:table-cell">Created</th></tr></thead>
-                <tbody>{listings.map((l) => <tr key={l.id} className="border-t border-line"><td className="p-3"><Link href={l.href} className="hover:underline">{l.title}</Link></td><td className="p-3 capitalize">{l.type}</td><td className="p-3"><Status s={l.status} /></td><td className="hidden p-3 text-stone sm:table-cell">{timeAgo(l.createdAt)}</td></tr>)}</tbody>
-              </table>
-            ) : <EmptyState title="No listings yet" body="Sell, rent out, swap or donate something in a few minutes." action={<Button asChild><Link href="/sell">Create a listing</Link></Button>} />
+            listings.length ? <MyListings listings={listings} demo={demo} /> : <EmptyState title="No listings yet" body="Sell, rent out, swap or donate something in a few minutes." action={<Button asChild><Link href="/sell">Create a listing</Link></Button>} />
           )}
           {tab === "requests" && (
             <div className="space-y-10">
@@ -211,6 +207,11 @@ function RequestList({ items, onChange, demo, manage = false, empty }: {
               <p className="text-[11px] uppercase tracking-[0.12em] text-stone">{KIND_LABEL[r.kind]} · {r.direction === "in" ? "received" : "sent"} · {timeAgo(r.createdAt)}</p>
               <p className="mt-1 font-medium">{r.href ? <Link href={r.href} className="hover:underline">{r.title}</Link> : r.title}</p>
               <p className="mt-0.5 line-clamp-1 text-sm text-stone">{r.detail}</p>
+              {r.contact && (
+                <p className="mt-2 text-sm">Contact: <a href={`tel:${r.contact}`} className="font-semibold text-forest underline">{r.contact}</a>
+                  {" · "}<a href={`https://wa.me/${r.contact.replace(/^0/, "92").replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="font-semibold text-forest underline">WhatsApp</a></p>
+              )}
+              {!r.contact && r.status === "pending" && <p className="mt-1 text-[11px] text-stone">Phone numbers are shared once this request is accepted.</p>}
             </div>
             <Status s={r.status} />
           </div>
@@ -259,6 +260,58 @@ function Profile({ data, demo }: { data: DashData | null; demo: boolean }) {
         ))}
       </dl>
       <p className="mt-6 text-xs text-stone">Student verification status is set by NESTRA administrators and cannot be changed here.</p>
+    </div>
+  );
+}
+
+const STATUS_HELP: Record<string, string> = {
+  pending_review: "Waiting for admin approval — usually within 24 hours.",
+  active: "Live — buyers can see it.",
+  paused: "Paused — hidden from buyers.",
+  rejected: "Not approved. Edit and resubmit, or contact support.",
+  completed: "Sold / completed.",
+  archived: "Archived.",
+  reserved: "Reserved.",
+};
+
+function MyListings({ listings, demo }: { listings: DashData["listings"]; demo: boolean }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const act = (id: string, status: "paused" | "active" | "completed" | "delete") => {
+    if (status === "delete" && !confirm("Delete this ad permanently?")) return;
+    start(async () => {
+      const r = await setMyListingStatusAction({ id, status });
+      if (demo) { setActivityStatus(id, status === "delete" ? "archived" : status); setMsg("Demo: changed in this browser only."); return; }
+      setMsg(r.ok ? r.message ?? "Done." : r.error ?? "Something went wrong.");
+      if (r.ok) location.reload();
+    });
+  };
+  return (
+    <div>
+      {msg && <p role="status" className="mb-3 bg-sage-mist p-3 text-sm">{msg}</p>}
+      <ul className="divide-y divide-line border border-line bg-white">
+        {listings.map((l) => (
+          <li key={l.id} className="p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-stone">{l.type} · {timeAgo(l.createdAt)}</p>
+                <p className="mt-1 font-medium">{l.href !== "#" && l.status === "active" ? <Link href={l.href} className="hover:underline">{l.title}</Link> : l.title}</p>
+                <p className="mt-0.5 text-xs text-stone">{STATUS_HELP[l.status] ?? ""}</p>
+                {l.status === "rejected" && l.reason && <p className="mt-1 text-sm text-clay">Reason: {l.reason}</p>}
+              </div>
+              <Status s={l.status} />
+            </div>
+            {l.kind === "item" && (
+              <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.1em]">
+                {l.status === "active" && <button disabled={pending} onClick={() => act(l.id, "paused")} className="border border-line px-3 py-1.5">Pause</button>}
+                {l.status === "paused" && <button disabled={pending} onClick={() => act(l.id, "active")} className="bg-forest px-3 py-1.5 text-ivory">Resume</button>}
+                {["active", "paused", "reserved"].includes(l.status) && <button disabled={pending} onClick={() => act(l.id, "completed")} className="border border-forest px-3 py-1.5 text-forest">Mark as sold</button>}
+                <button disabled={pending} onClick={() => act(l.id, "delete")} className="px-3 py-1.5 text-clay">Delete</button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
