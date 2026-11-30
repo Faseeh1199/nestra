@@ -88,7 +88,7 @@ export function AdminView({ demo, data }: { demo: boolean; data: AdminData }) {
         </div>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow text-brass">Control centre</p><h1 className="display mt-1 text-5xl">NESTRA admin</h1></div>
+        <div><p className="eyebrow text-brass">Control centre</p><h1 className="display mt-1 text-5xl">NUSTStore admin</h1></div>
         {(s.pendingApprovals ?? 0) > 0 && <button onClick={() => setTab("approvals")} className="bg-brass px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white">{s.pendingApprovals} ads waiting for approval →</button>}
       </div>
 
@@ -389,7 +389,7 @@ function Help() {
   ];
   return (
     <div className="max-w-3xl">
-      <h2 className="display text-3xl">How to run NESTRA</h2>
+      <h2 className="display text-3xl">How to run NUSTStore</h2>
       <ol className="mt-6 space-y-4">
         {steps.map(([t, b], i) => (
           <li key={t} className="flex gap-4 border-b border-line pb-4"><span className="display w-8 shrink-0 text-3xl text-brass">{i + 1}</span><div><p className="font-semibold">{t}</p><p className="mt-1 text-sm text-stone">{b}</p></div></li>
@@ -406,7 +406,7 @@ function InspectionBuilder({ subjects, templates, demo }: { subjects: AdminData[
   const [tplKey, setTplKey] = useState<TemplateKey>(subject ? templateFor(subject.module) : "item_general");
   const tpl = templates[tplKey];
   const [scores, setScores] = useState<Record<string, number>>({});
-  const [team, setTeam] = useState("NESTRA Quality Team");
+  const [team, setTeam] = useState("NUSTStore Quality Team");
   const [notes, setNotes] = useState("");
   const [approve, setApprove] = useState(true);
   const [r, setR] = useState<ActionResult | null>(null);
@@ -511,7 +511,7 @@ function WeightsEditor({ templates, setTemplates, demo }: { templates: Record<Te
         className="h-11 bg-forest px-8 text-[12px] font-semibold uppercase tracking-[0.14em] text-ivory">{demo ? "Validate weights (demo)" : "Save weights"}</button>
       <div className="border-t border-line pt-6">
         <h3 className="display text-2xl">Registration</h3>
-        <p className="mt-2 text-sm text-stone">Accepted NUST e-mail domains are stored in <code>platform_settings.allowed_email_domains</code> and mirrored by <code>NESTRA_ALLOWED_EMAIL_DOMAINS</code>. Registration stays closed until they are set — confirm the exact domains with NUST IT before enabling.</p>
+        <p className="mt-2 text-sm text-stone">Accepted NUST e-mail domains are stored in <code>platform_settings.allowed_email_domains</code> and mirrored by <code>NUSTSTORE_ALLOWED_EMAIL_DOMAINS</code>. Registration stays closed until they are set — confirm the exact domains with NUST IT before enabling.</p>
       </div>
     </div>
   );

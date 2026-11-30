@@ -21,7 +21,7 @@ export function Footer() {
       </div>
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-5 lg:px-10">
         <div className="lg:col-span-2">
-          <p className="display text-3xl tracking-[0.18em] text-ivory">NESTRA</p>
+          <p className="display text-3xl tracking-[0.04em] text-ivory"><span className="font-semibold">NUST</span><em className="font-normal">Store</em></p>
           <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory/60">{SITE.tagline}</p>
           <p className="mt-5 max-w-sm text-sm leading-relaxed">
             A campus lifestyle marketplace for NUST students — stays, rentals, swaps, pre-owned finds, donations and care services, under one trusted roof.
@@ -50,7 +50,7 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className="eyebrow text-ivory">NESTRA</p>
+          <p className="eyebrow text-ivory">NUSTStore</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link className="hover:text-ivory" href="/how-it-works">How it works</Link></li>
             <li><Link className="hover:text-ivory" href="/trust">Inspection & trust</Link></li>
@@ -72,8 +72,8 @@ export function Footer() {
       </div>
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-ivory/50 sm:px-6 lg:px-10">
-          <p>© {new Date().getFullYear()} NESTRA. Built for NUST students. Not an official NUST service.</p>
-          <p>All prices in Pakistani Rupees (PKR). Payments are coordinated between students — NESTRA does not process payments.</p>
+          <p>© {new Date().getFullYear()} NUSTStore. Built for NUST students. Not an official NUST service.</p>
+          <p>All prices in Pakistani Rupees (PKR). Payments are coordinated between students — NUSTStore does not process payments.</p>
         </div>
       </div>
     </footer>

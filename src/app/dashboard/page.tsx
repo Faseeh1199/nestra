@@ -5,7 +5,7 @@ import { getDashboard } from "@/lib/data/dashboard";
 import { DashboardView } from "./dashboard-view";
 import type { SP } from "@/lib/params";
 
-export const metadata: Metadata = { title: "My NESTRA" };
+export const metadata: Metadata = { title: "My NUSTStore" };
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage({ searchParams }: { searchParams: SP }) {

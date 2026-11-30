@@ -23,10 +23,10 @@ const people: Record<string, Owner> = {
   greenleaf: { id: "p-greenleaf", name: "Greenleaf Residences", studentVerified: false, memberSince: "2025-08-01" },
   margalla: { id: "p-margalla", name: "Margalla View Hostels", studentVerified: false, memberSince: "2025-07-12" },
   freshkicks: { id: "c-freshkicks", name: "FreshStep Care Studio", studentVerified: false, memberSince: "2026-03-01" },
-  nestraCare: { id: "c-nestra", name: "NESTRA Care Team", studentVerified: false, memberSince: "2025-07-01" },
+  storeCare: { id: "c-store", name: "NUSTStore Care Team", studentVerified: false, memberSince: "2025-07-01" },
 };
 
-function report(id: string, t: TemplateKey, scores: number[], notes: string, inspector = "NESTRA Quality Team", daysAgo = 12, photos: string[] = []): InspectionReport {
+function report(id: string, t: TemplateKey, scores: number[], notes: string, inspector = "NUSTStore Quality Team", daysAgo = 12, photos: string[] = []): InspectionReport {
   return {
     id, templateKey: t, status: "approved", inspectedOn: day(-daysAgo), inspector, notes, photos, criteria: buildCriteria(t, scores),
   };
@@ -45,7 +45,7 @@ export const stays: StayListing[] = [
     availableFrom: day(5), facilities: { furnished: true, attachedBath: true, ac: true, wifi: true, laundry: true, mess: true, backup: true, security: true },
     securityNotes: "24/7 female warden, CCTV in corridors, biometric entry.", rules: ["Entry closes at 10:00 pm", "No overnight guests", "Visitors in lounge only"],
     verifiedAt: day(-20),
-    inspection: report("ir-stay-1", "accommodation", [5, 5, 4, 5, 4, 5], "Rooms matched photos. Washrooms clean, water pressure good. Generator tested during visit.", "NESTRA Quality Team", 20),
+    inspection: report("ir-stay-1", "accommodation", [5, 5, 4, 5, 4, 5], "Rooms matched photos. Washrooms clean, water pressure good. Generator tested during visit.", "NUSTStore Quality Team", 20),
     reviews: { average: 4.7, count: 18, items: [{ author: "Maryam S.", rating: 5, body: "Feels safe and genuinely quiet in exam season.", date: day(-40) }, { author: "Hira T.", rating: 4, body: "Mess food is decent, Wi-Fi drops at night sometimes.", date: day(-75) }] },
   },
   {
@@ -57,7 +57,7 @@ export const stays: StayListing[] = [
     availableFrom: day(0), facilities: { furnished: true, attachedBath: false, ac: false, wifi: true, laundry: true, mess: true, backup: true, security: true },
     securityNotes: "Guard at gate from 8 pm to 8 am, visitor register.", rules: ["No smoking indoors", "Quiet hours 11 pm – 7 am"],
     verifiedAt: day(-45),
-    inspection: report("ir-stay-2", "accommodation", [4, 4, 4, 4, 3, 4], "Clean and as described. Some common-washroom fittings due for replacement — owner informed.", "NESTRA Quality Team", 45),
+    inspection: report("ir-stay-2", "accommodation", [4, 4, 4, 4, 3, 4], "Clean and as described. Some common-washroom fittings due for replacement — owner informed.", "NUSTStore Quality Team", 45),
     reviews: { average: 4.2, count: 11 },
   },
   {
@@ -89,7 +89,7 @@ export const stays: StayListing[] = [
     availableFrom: day(1), facilities: { furnished: true, attachedBath: true, ac: true, wifi: true, laundry: true, mess: false, backup: true, security: true },
     securityNotes: "Card-access entrance, CCTV.", rules: ["Minimum 1 week", "ID required at check-in"],
     verifiedAt: day(-8),
-    inspection: report("ir-stay-3", "accommodation", [5, 4, 5, 5, 4, 5], "New building, excellent upkeep. Beds and linen in very good condition.", "NESTRA Quality Team", 8),
+    inspection: report("ir-stay-3", "accommodation", [5, 4, 5, 5, 4, 5], "New building, excellent upkeep. Beds and linen in very good condition.", "NUSTStore Quality Team", 8),
     reviews: { average: 4.6, count: 7 },
   },
   {
@@ -114,7 +114,7 @@ export const rentals: RentListing[] = [
     condition: "like_new", rates: { day: 150, week: 700, month: 2000 }, deposit: 2000,
     booked: [{ start: day(3), end: day(6) }, { start: day(14), end: day(16) }],
     instructions: "Pickup from SEECS lobby, 9 am – 5 pm. Return with cover.", managed: false,
-    inspection: report("ir-rent-1", "item_electrical", [5, 5, 5, 5, 5, 4, 5, 5], "All functions tested including complex mode and matrices. Solar and battery working.", "NESTRA Quality Team", 4),
+    inspection: report("ir-rent-1", "item_electrical", [5, 5, 5, 5, 5, 4, 5, 5], "All functions tested including complex mode and matrices. Solar and battery working.", "NUSTStore Quality Team", 4),
     reviews: { average: 4.9, count: 12 },
   },
   {
@@ -124,8 +124,8 @@ export const rentals: RentListing[] = [
     location: "C1 Hostel, NUST", createdAt: ago(20), owner: people.hamza, featured: true,
     condition: "good", rates: { day: 1200, week: 6500 }, deposit: 25000,
     booked: [{ start: day(1), end: day(2) }],
-    instructions: "Managed rental — NESTRA desk holds the deposit and checks the camera at return.", managed: true,
-    inspection: report("ir-rent-2", "item_electrical", [4, 4, 4, 5, 5, 5, 5, 4], "Shutter count ~11k. Minor scuffs on grip. Sensor clean.", "NESTRA Quality Team", 9),
+    instructions: "Managed rental — NUSTStore desk holds the deposit and checks the camera at return.", managed: true,
+    inspection: report("ir-rent-2", "item_electrical", [4, 4, 4, 5, 5, 5, 5, 4], "Shutter count ~11k. Minor scuffs on grip. Sensor clean.", "NUSTStore Quality Team", 9),
     reviews: { average: 4.6, count: 8 },
   },
   {
@@ -151,7 +151,7 @@ export const rentals: RentListing[] = [
     location: "Ghazali Hostel, NUST", createdAt: ago(70), owner: people.hamza, featured: true,
     condition: "like_new", rates: { day: 2000, week: 10000 }, deposit: 40000, booked: [{ start: day(5), end: day(7) }],
     instructions: "Managed rental only.", managed: true,
-    inspection: report("ir-rent-3", "item_electrical", [5, 4, 5, 5, 5, 5, 5, 4], "Console and controllers tested; no drift. Cables included.", "NESTRA Quality Team", 15),
+    inspection: report("ir-rent-3", "item_electrical", [5, 4, 5, 5, 5, 5, 5, 4], "Console and controllers tested; no drift. Cables included.", "NUSTStore Quality Team", 15),
     reviews: { average: 4.8, count: 6 },
   },
   {
@@ -176,7 +176,7 @@ export const rentals: RentListing[] = [
     images: [img("photo-1592078615290-033ee584e267"), img("photo-1503602642458-232111445657")],
     location: "Sector H-12", createdAt: ago(130), owner: people.usman,
     condition: "like_new", rates: { month: 2500 }, deposit: 5000, booked: [], instructions: "Free delivery inside campus.", managed: false,
-    inspection: report("ir-rent-4", "item_general", [5, 4, 5, 5, 5, 5, 5, 4], "Gas lift and recline tested. Fabric cleaned.", "NESTRA Quality Team", 30),
+    inspection: report("ir-rent-4", "item_general", [5, 4, 5, 5, 5, 5, 5, 4], "Gas lift and recline tested. Fabric cleaned.", "NUSTStore Quality Team", 30),
     reviews: noReviews,
   },
 ];
@@ -205,7 +205,7 @@ export const swaps: SwapListing[] = [
     images: [img("photo-1539533018447-63fcce2678e3"), img("photo-1489987707025-afc232f7ea0f")],
     location: "Fatima Hostel, NUST", createdAt: ago(40), owner: people.zara,
     condition: "like_new", wants: ["Puffer jacket (M)", "LED study lamp"], flexible: true, estimatedValue: 6000,
-    inspection: report("ir-swap-1", "item_general", [5, 5, 5, 5, 5, 5, 5, 5], "Dry-cleaned, no tears or stains. Lining intact.", "NESTRA Quality Team", 10),
+    inspection: report("ir-swap-1", "item_general", [5, 5, 5, 5, 5, 5, 5, 5], "Dry-cleaned, no tears or stains. Lining intact.", "NUSTStore Quality Team", 10),
     reviews: noReviews,
   },
   {
@@ -242,7 +242,7 @@ export const sales: SaleListing[] = [
     images: [img("photo-1517336714731-489689fd1ca8"), img("photo-1496181133206-80ce9b88a853"), img("photo-1531297484001-80022131f5a1")],
     location: "SEECS, NUST", createdAt: ago(4), owner: people.ayesha, featured: true,
     condition: "like_new", price: 165000, originalPrice: 240000, negotiable: true, purchaseDate: "2023-02-10",
-    inspection: report("ir-sale-1", "item_electrical", [5, 5, 4, 5, 5, 5, 5, 4], "Serial verified with Apple coverage check. Battery 89%. Keyboard, trackpad, ports and speakers tested.", "NESTRA Quality Team", 3),
+    inspection: report("ir-sale-1", "item_electrical", [5, 5, 4, 5, 5, 5, 5, 4], "Serial verified with Apple coverage check. Battery 89%. Keyboard, trackpad, ports and speakers tested.", "NUSTStore Quality Team", 3),
     reviews: noReviews,
   },
   {
@@ -267,7 +267,7 @@ export const sales: SaleListing[] = [
     images: [img("photo-1505740420928-5e560c06d30e"), img("photo-1583394838336-acd977736f90")],
     location: "SMME, NUST", createdAt: ago(16), owner: people.bilal, featured: true,
     condition: "good", price: 42000, originalPrice: 78000, negotiable: true,
-    inspection: report("ir-sale-2", "item_electrical", [4, 5, 4, 5, 5, 4, 5, 4], "ANC, Bluetooth multipoint and battery tested. Case included, cable missing.", "NESTRA Quality Team", 6),
+    inspection: report("ir-sale-2", "item_electrical", [4, 5, 4, 5, 5, 4, 5, 4], "ANC, Bluetooth multipoint and battery tested. Case included, cable missing.", "NUSTStore Quality Team", 6),
     reviews: noReviews,
   },
   {
@@ -292,7 +292,7 @@ export const sales: SaleListing[] = [
     images: [img("photo-1594213114663-d94db9b17125")],
     location: "Sector H-13", createdAt: ago(35), owner: people.usman,
     condition: "good", price: 2200, negotiable: true,
-    inspection: report("ir-sale-3", "item_electrical", [4, 5, 4, 5, 5, 5, 5, 5], "Auto shut-off and base contacts tested. Descaled.", "NESTRA Quality Team", 21),
+    inspection: report("ir-sale-3", "item_electrical", [4, 5, 4, 5, 5, 5, 5, 5], "Auto shut-off and base contacts tested. Descaled.", "NUSTStore Quality Team", 21),
     reviews: noReviews,
   },
   {
@@ -350,7 +350,7 @@ export const donations: DonateListing[] = [
     description: "Memory foam, washed cover. Moving out of the hostel.",
     images: [img("photo-1631889993959-41b4e9c6e3c5"), img("photo-1595526114035-0d45ed16cfbf")], location: "Fatima Hostel, NUST", createdAt: ago(15), owner: people.ayesha, featured: true,
     condition: "good", availability: "Until 15 December", requests: 2, completedAt: null,
-    inspection: report("ir-don-1", "item_general", [4, 5, 4, 5, 5, 5, 5, 5], "Cover washed, foam checked — no stains or odour.", "NESTRA Quality Team", 5),
+    inspection: report("ir-don-1", "item_general", [4, 5, 4, 5, 5, 5, 5, 5], "Cover washed, foam checked — no stains or odour.", "NUSTStore Quality Team", 5),
     reviews: noReviews,
   },
   {
@@ -400,7 +400,7 @@ export const services: CareService[] = [
     before: img("photo-1460353581641-37baddab0fa2", 800), after: img("photo-1549298916-b41d501d3772", 800),
     location: "Pickup from all NUST hostels", createdAt: ago(100), owner: people.freshkicks, featured: true,
     price: 1200, duration: "48 hours", provider: "FreshStep Care Studio", availability: "Mon – Sat", requiresSpecialist: false, specialistQualified: false,
-    inspection: report("ir-care-1", "cleaning_service", [5, 5, 4, 5, 4], "Mystery-shopper audit on 3 pairs. Excellent results; one order delivered 6 hours late.", "NESTRA Quality Team", 14),
+    inspection: report("ir-care-1", "cleaning_service", [5, 5, 4, 5, 4], "Mystery-shopper audit on 3 pairs. Excellent results; one order delivered 6 hours late.", "NUSTStore Quality Team", 14),
     reviews: { average: 4.8, count: 41, items: [{ author: "Ali H.", rating: 5, body: "My white sneakers look new again.", date: day(-10) }] },
   },
   {
@@ -415,33 +415,33 @@ export const services: CareService[] = [
     id: "care-mattress", module: "care", title: "Mattress Steam Sanitising", category: "Hostel item cleaning",
     description: "Vacuum, steam treatment and deodorising for single mattresses in your room.",
     images: [img("photo-1631889993959-41b4e9c6e3c5"), img("photo-1595526114035-0d45ed16cfbf")], before: img("photo-1631889993959-41b4e9c6e3c5", 800), after: img("photo-1595526114035-0d45ed16cfbf", 800),
-    location: "In-room service, NUST hostels", createdAt: ago(60), owner: people.nestraCare, featured: true,
-    price: 2500, duration: "1.5 hours on-site", provider: "NESTRA Care Team", availability: "Weekends", requiresSpecialist: false, specialistQualified: false,
-    inspection: report("ir-care-2", "cleaning_service", [4, 5, 5, 5, 4], "Equipment and products checked. Team arrived on time.", "NESTRA Quality Team", 30),
+    location: "In-room service, NUST hostels", createdAt: ago(60), owner: people.storeCare, featured: true,
+    price: 2500, duration: "1.5 hours on-site", provider: "NUSTStore Care Team", availability: "Weekends", requiresSpecialist: false, specialistQualified: false,
+    inspection: report("ir-care-2", "cleaning_service", [4, 5, 5, 5, 4], "Equipment and products checked. Team arrived on time.", "NUSTStore Quality Team", 30),
     reviews: { average: 4.6, count: 22 },
   },
   {
     id: "care-sofa", module: "care", title: "Sofa & Chair Shampoo", category: "Furniture cleaning",
     description: "Fabric shampoo and extraction for sofas, study chairs and cushions.",
     images: [img("photo-1555041469-a586c61ea9bc")], before: img("photo-1586023492125-27b2c045efd7", 800), after: img("photo-1555041469-a586c61ea9bc", 800),
-    location: "On-site, within 10 km of NUST", createdAt: ago(40), owner: people.nestraCare,
-    price: 1800, duration: "2 hours on-site", provider: "NESTRA Care Team", availability: "By appointment", requiresSpecialist: false, specialistQualified: false,
+    location: "On-site, within 10 km of NUST", createdAt: ago(40), owner: people.storeCare,
+    price: 1800, duration: "2 hours on-site", provider: "NUSTStore Care Team", availability: "By appointment", requiresSpecialist: false, specialistQualified: false,
     inspection: null, reviews: { average: 4.3, count: 9 },
   },
   {
     id: "care-laptop-exterior", module: "care", title: "Laptop Exterior & Keyboard Clean", category: "Electronics cleaning",
     description: "External surfaces, keyboard and ports only — device is not opened. Performed by a technician trained in ESD-safe handling.",
     images: [img("photo-1588872657578-7efd1f1555ed"), img("photo-1587829741301-dc798b83add3")], before: img("photo-1587829741301-dc798b83add3", 800), after: img("photo-1588872657578-7efd1f1555ed", 800),
-    location: "Drop-off at SEECS desk", createdAt: ago(20), owner: people.nestraCare,
-    price: 1000, duration: "Same day", provider: "NESTRA Care Team (certified technician)", availability: "Tue & Thu", requiresSpecialist: true, specialistQualified: true,
+    location: "Drop-off at SEECS desk", createdAt: ago(20), owner: people.storeCare,
+    price: 1000, duration: "Same day", provider: "NUSTStore Care Team (certified technician)", availability: "Tue & Thu", requiresSpecialist: true, specialistQualified: true,
     inspection: null, reviews: { average: 4.7, count: 6 },
   },
   {
     id: "care-fan-iron", module: "care", title: "Fan & Iron Cleaning", category: "Appliance cleaning",
     description: "Pedestal/table fan blade and grill cleaning; iron soleplate descaling.",
     images: [img("photo-1617228069096-4638a7ffc906")], before: img("photo-1617228069096-4638a7ffc906", 800), after: img("photo-1617228069096-4638a7ffc906", 800),
-    location: "Drop-off at hostel reception", createdAt: ago(10), owner: people.nestraCare,
-    price: 600, duration: "24 hours", provider: "NESTRA Care Team", availability: "Mon – Fri", requiresSpecialist: false, specialistQualified: false,
+    location: "Drop-off at hostel reception", createdAt: ago(10), owner: people.storeCare,
+    price: 600, duration: "24 hours", provider: "NUSTStore Care Team", availability: "Mon – Fri", requiresSpecialist: false, specialistQualified: false,
     inspection: null, reviews: noReviews,
   },
   {
@@ -449,7 +449,7 @@ export const services: CareService[] = [
     id: "care-electronics-internal", module: "care", title: "Internal Electronics Dust Clean", category: "Electronics cleaning",
     description: "Opening devices for internal dust removal and repasting.",
     images: [img("photo-1531297484001-80022131f5a1")], before: "", after: "",
-    location: "—", createdAt: ago(5), owner: people.nestraCare,
+    location: "—", createdAt: ago(5), owner: people.storeCare,
     price: 2500, duration: "2 days", provider: "Awaiting qualified provider", availability: "Not available", requiresSpecialist: true, specialistQualified: false,
     inspection: null, reviews: noReviews,
   },

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { allowedEmailDomains, isSupabaseConfigured } from "@/lib/config";
 import { getSupabase, getSessionUser } from "@/lib/supabase/server";
 import { estimateRental, overlaps, daysBetween } from "@/lib/rental";
@@ -21,7 +22,10 @@ const demoOk = (message: string): ActionResult => ({ ok: true, demo: true, id: `
 
 function fieldErrors(e: z.ZodError): ActionResult {
   const fe: Record<string, string> = {};
-  for (const i of e.issues) fe[String(i.path[0])] ??= i.message;
+  for (const i of e.issues) {
+    const friendly = /received undefined|expected (string|number)/i.test(i.message) ? "Please fill this in" : i.message;
+    fe[String(i.path[0])] ??= friendly;
+  }
   return { ok: false, error: "Please check the highlighted fields.", fieldErrors: fe };
 }
 
@@ -31,18 +35,22 @@ async function requireUser() {
   return { user };
 }
 
-async function uploadFiles(files: File[], bucket: string, uid: string) {
-  const sb = (await getSupabase())!;
-  const paths: string[] = [];
-  for (const f of files.filter((f) => f && f.size > 0).slice(0, 8)) {
-    if (!f.type.startsWith("image/")) throw new Error("Only image uploads are allowed.");
-    if (f.size > 5 * 1024 * 1024) throw new Error("Each photo must be under 5 MB.");
-    const path = `${uid}/${crypto.randomUUID()}-${f.name.replace(/[^\w.-]/g, "_")}`;
-    const { error } = await sb.storage.from(bucket).upload(path, f, { contentType: f.type });
-    if (error) throw new Error(error.message);
-    paths.push(path);
+/** Photos are uploaded from the browser straight to storage; the server only accepts paths inside the user's own folder. */
+function photoPaths(fd: FormData, name: string, uid: string): string[] {
+  try {
+    const list = JSON.parse(String(fd.get(`${name}_paths`) ?? "[]"));
+    if (!Array.isArray(list)) return [];
+    return list.filter((p): p is string => typeof p === "string" && p.startsWith(`${uid}/`) && !p.includes("..")).slice(0, 8);
+  } catch {
+    return [];
   }
-  return paths;
+}
+const photoCount = (fd: FormData, name = "photos") => Number(fd.get(`${name}_count`) ?? 0);
+
+async function siteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 }
 
 /* =============================================================== AUTH */
@@ -79,7 +87,7 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
   const { password, email, ...meta } = d;
   const { error } = await sb.auth.signUp({
     email, password,
-    options: { data: meta, emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/callback` },
+    options: { data: meta, emailRedirectTo: `${await siteUrl()}/auth/callback` },
   });
   if (error) return { ok: false, error: error.message };
   return { ok: true, message: "Check your NUST inbox for a verification link to activate your account." };
@@ -153,17 +161,13 @@ export async function proposeSwapAction(_: ActionResult | null, fd: FormData): P
   if (!p.success) return fieldErrors(p.error);
   if (!isSupabaseConfigured()) return demoOk("Demo mode: proposal saved in this browser only.");
   const auth = await requireUser(); if (auth.error) return auth.error;
-  try {
-    const images = await uploadFiles(fd.getAll("photos") as File[], "listing-media", auth.user.id);
-    const sb = (await getSupabase())!;
-    const { itemId, ...rest } = p.data;
-    const { data, error } = await sb.from("swap_proposals").insert({ swap_item_id: itemId, proposer_id: auth.user.id, offered_images: images, ...rest }).select("id").single();
-    if (error) return { ok: false, error: error.message };
-    revalidatePath("/dashboard");
-    return { ok: true, id: data.id, message: "Proposal sent. You'll be notified when it's reviewed." };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
-  }
+  const images = photoPaths(fd, "photos", auth.user.id);
+  const sb = (await getSupabase())!;
+  const { itemId, ...rest } = p.data;
+  const { data, error } = await sb.from("swap_proposals").insert({ swap_item_id: itemId, proposer_id: auth.user.id, offered_images: images, ...rest }).select("id").single();
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/dashboard");
+  return { ok: true, id: data.id, message: "Proposal sent. You'll be notified when it's reviewed." };
 }
 
 /* =============================================================== BUY */
@@ -236,21 +240,20 @@ export async function bookCleaningAction(_: ActionResult | null, fd: FormData): 
   const sb = (await getSupabase())!;
   const { data: svc } = await sb.from("cleaning_services").select("base_price,status").eq("id", p.data.serviceId).single();
   if (!svc || svc.status !== "active") return { ok: false, error: "This service is not currently available." };
-  try {
-    const images = await uploadFiles(fd.getAll("photos") as File[], "private-uploads", auth.user.id);
+  {
+    const images = photoPaths(fd, "photos", auth.user.id);
     const { data, error } = await sb.from("cleaning_bookings").insert({
       service_id: p.data.serviceId, student_id: auth.user.id, item_description: `${p.data.quantity} × ${p.data.item_description}`,
       item_images: images, preferred_at: p.data.preferred_at, requirements: p.data.requirements, estimated_price: svc.base_price * p.data.quantity,
     }).select("id").single();
     if (error) return { ok: false, error: error.message };
     return { ok: true, id: data.id, message: "Booking requested. The provider will confirm your slot." };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
   }
 }
 
 /* =============================================================== LISTINGS */
 const listingSchema = z.object({
+  edit_id: z.string().optional(),
   type: z.enum(["sale", "rent", "swap", "donation"]),
   title: z.string().trim().min(3, "Add a clear title").max(120),
   category: z.string().min(2, "Choose a category"),
@@ -281,34 +284,152 @@ export async function createListingAction(_: ActionResult | null, fd: FormData):
   const raw = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string" && v !== ""));
   const p = listingSchema.safeParse(raw);
   if (!p.success) return fieldErrors(p.error);
-  const photos = (fd.getAll("photos") as File[]).filter((f) => f.size > 0);
-  if (!photos.length) return { ok: false, fieldErrors: { photos: "Add at least one photo" } };
+  const editing = String(fd.get("edit_id") ?? "");
+  if (!editing && photoCount(fd) < 1) return { ok: false, fieldErrors: { photos: "Add at least one photo" } };
   if (!isSupabaseConfigured()) return demoOk("Demo mode: listing validated and saved in this browser only. With the database connected it would go to admin review.");
   const auth = await requireUser(); if (auth.error) return auth.error;
   const d = p.data;
   const sb = (await getSupabase())!;
-  try {
-    const paths = await uploadFiles(photos, "listing-media", auth.user.id);
-    const { data: item, error } = await sb.from("items").insert({
-      owner_id: auth.user.id, listing_type: d.type, title: d.title, description: d.description, category: d.category,
-      condition: d.condition, pickup_location: d.pickup_location,
-      price: d.type === "sale" ? d.price : d.type === "donation" ? 0 : null,
-      original_price: d.original_price ?? null, negotiable: d.negotiable === "on", purchase_date: d.purchase_date || null,
-      rate_day: d.rate_day ?? null, rate_week: d.rate_week ?? null, rate_month: d.rate_month ?? null,
-      security_deposit: d.security_deposit ?? null, rental_instructions: d.rental_instructions ?? null, managed_rental: d.managed_rental === "on",
-    }).select("id").single();
+  const paths = photoPaths(fd, "photos", auth.user.id);
+  if (!editing && !paths.length) return { ok: false, fieldErrors: { photos: "Photo upload didn't complete — please try again." } };
+  const row = {
+    title: d.title, description: d.description, category: d.category, condition: d.condition, pickup_location: d.pickup_location,
+    price: d.type === "sale" ? d.price : d.type === "donation" ? 0 : null,
+    original_price: d.original_price ?? null, negotiable: d.negotiable === "on", purchase_date: d.purchase_date || null,
+    rate_day: d.rate_day ?? null, rate_week: d.rate_week ?? null, rate_month: d.rate_month ?? null,
+    security_deposit: d.security_deposit ?? null, rental_instructions: d.rental_instructions ?? null, managed_rental: d.managed_rental === "on",
+  };
+
+  let itemId = editing;
+  if (editing) {
+    // Owners can only edit their own ads (RLS). Edited ads go back to admin review (DB trigger).
+    const { data: upd, error } = await sb.from("items").update({ ...row, status: "pending_review" }).eq("id", editing).eq("owner_id", auth.user.id).select("id").maybeSingle();
     if (error) return { ok: false, error: error.message };
-    await sb.from("item_images").insert(paths.map((storage_path, position) => ({ item_id: item.id, storage_path, position })));
-    if (d.type === "swap") await sb.from("swap_listings").insert({
-      item_id: item.id, wanted_items: (d.wanted_items ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-      open_to_offers: d.open_to_offers === "on", estimated_value: d.estimated_value ?? null,
-    });
-    if (d.type === "donation") await sb.from("donations").insert({ item_id: item.id, availability: d.availability ?? null });
-    revalidatePath("/dashboard");
-    return { ok: true, id: item.id, message: "Listing submitted for review. It goes live once approved." };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    if (!upd) return { ok: false, error: "You can only edit your own ads." };
+    if (paths.length) {
+      await sb.from("item_images").delete().eq("item_id", editing);
+      await sb.from("item_images").insert(paths.map((storage_path, position) => ({ item_id: editing, storage_path, position })));
+    }
+  } else {
+    const { data: item, error } = await sb.from("items").insert({ owner_id: auth.user.id, listing_type: d.type, ...row }).select("id").single();
+    if (error) return { ok: false, error: error.message };
+    itemId = item.id;
+    await sb.from("item_images").insert(paths.map((storage_path, position) => ({ item_id: itemId, storage_path, position })));
   }
+  const wanted = (d.wanted_items ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (d.type === "swap") await sb.from("swap_listings").upsert({ item_id: itemId, wanted_items: wanted, open_to_offers: d.open_to_offers === "on", estimated_value: d.estimated_value ?? null });
+  if (d.type === "donation") await sb.from("donations").upsert({ item_id: itemId, availability: d.availability ?? null });
+  revalidatePath("/dashboard");
+  return { ok: true, id: itemId, message: editing ? "Changes saved. Your ad is back with the admin for a quick re-check." : "Listing submitted for review. It goes live once approved." };
+}
+
+/* =============================================================== PROVIDERS */
+const stayListingSchema = z.object({
+  name: z.string().trim().min(3, "Name the property"),
+  description: z.string().trim().min(30, "Describe the rooms in at least 30 characters"),
+  gender: z.enum(["boys", "girls", "mixed"]),
+  room_type: z.enum(["single", "shared", "private", "paying_guest"]),
+  term: z.enum(["short", "long", "both"]),
+  address: z.string().trim().min(5, "Enter the address"),
+  area: z.string().trim().min(2, "Enter the sector/area, e.g. H-13"),
+  distance_km: z.coerce.number().min(0).max(50),
+  monthly_rent: z.coerce.number().int().min(1, "Enter the monthly rent"),
+  security_deposit: z.coerce.number().int().min(0).default(0),
+  capacity: z.coerce.number().int().min(1).max(10),
+  rooms_available: z.coerce.number().int().min(0).max(500),
+  available_from: z.string().optional(),
+  security_notes: z.string().trim().max(500).optional(),
+  rules: z.string().optional(),
+});
+export async function createStayAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const raw = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string" && v !== ""));
+  const p = stayListingSchema.safeParse(raw);
+  if (!p.success) return fieldErrors(p.error);
+  if (photoCount(fd) < 1) return { ok: false, fieldErrors: { photos: "Add at least one photo of the room" } };
+  if (!isSupabaseConfigured()) return demoOk("Demo mode: property validated but not saved.");
+  const auth = await requireUser(); if (auth.error) return auth.error;
+  if (!auth.user.roles.includes("accommodation_provider")) return { ok: false, error: "Only approved accommodation providers can list properties. Apply via Help & support." };
+  const { rules, ...d } = p.data;
+  const yes = (k: string) => fd.get(k) === "on";
+  const sb = (await getSupabase())!;
+  const { data, error } = await sb.from("accommodation_listings").insert({
+    ...d, provider_id: auth.user.id, available_from: d.available_from || null,
+    rules: (rules ?? "").split("\n").map((r) => r.trim()).filter(Boolean), images: photoPaths(fd, "photos", auth.user.id),
+    furnished: yes("furnished"), attached_bath: yes("attached_bath"), air_conditioned: yes("air_conditioned"), wifi: yes("wifi"),
+    laundry: yes("laundry"), mess: yes("mess"), power_backup: yes("power_backup"),
+  }).select("id").single();
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/dashboard");
+  return { ok: true, id: data.id, message: "Property submitted. It goes live after admin approval; a team visit adds the Verified badge." };
+}
+
+const serviceSchema = z.object({
+  name: z.string().trim().min(3, "Name the service"),
+  category: z.string().min(2, "Choose a category"),
+  description: z.string().trim().min(20, "Describe what's included"),
+  base_price: z.coerce.number().int().min(0, "Enter a price"),
+  duration_label: z.string().trim().min(2, "e.g. 48 hours"),
+  service_location: z.string().trim().min(2, "Where is the service done?"),
+  availability: z.string().trim().optional(),
+});
+export async function createServiceAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const raw = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string" && v !== ""));
+  const p = serviceSchema.safeParse(raw);
+  if (!p.success) return fieldErrors(p.error);
+  if (!isSupabaseConfigured()) return demoOk("Demo mode: service validated but not saved.");
+  const auth = await requireUser(); if (auth.error) return auth.error;
+  if (!auth.user.roles.includes("cleaning_provider")) return { ok: false, error: "Only approved cleaning providers can add services. Apply via Help & support." };
+  const sb = (await getSupabase())!;
+  const before = photoPaths(fd, "before", auth.user.id)[0] ?? null;
+  const after = photoPaths(fd, "after", auth.user.id)[0] ?? null;
+  const { data, error } = await sb.from("cleaning_services").insert({
+    ...p.data, provider_id: auth.user.id, images: photoPaths(fd, "photos", auth.user.id), before_image: before, after_image: after,
+    requires_specialist: fd.get("requires_specialist") === "on" || p.data.category === "Electronics cleaning",
+  }).select("id").single();
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/dashboard");
+  return { ok: true, id: data.id, message: "Service submitted for admin approval." };
+}
+
+export async function updateRoomsAction(input: { id: string; rooms: number }): Promise<ActionResult> {
+  if (!Number.isInteger(input.rooms) || input.rooms < 0 || input.rooms > 500) return { ok: false, error: "Enter a valid number of rooms." };
+  if (!isSupabaseConfigured()) return demoOk("Demo mode: availability shown in this browser only.");
+  const auth = await requireUser(); if (auth.error) return auth.error;
+  const sb = (await getSupabase())!;
+  const { error } = await sb.from("accommodation_listings").update({ rooms_available: input.rooms }).eq("id", input.id).eq("provider_id", auth.user.id);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/stay", "layout");
+  return { ok: true, message: "Room availability updated." };
+}
+
+/* =============================================================== ACCOUNT */
+export async function forgotPasswordAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  if (!z.string().email().safeParse(email).success) return { ok: false, fieldErrors: { email: "Enter your e-mail address" } };
+  if (!isSupabaseConfigured()) return { ok: false, demo: true, error: "Password reset isn't available in demo mode." };
+  const sb = (await getSupabase())!;
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: `${await siteUrl()}/auth/callback?next=/reset-password` });
+  // Same answer whether or not the account exists (prevents e-mail probing).
+  return { ok: true, message: "If an account exists for that e-mail, a reset link is on its way. Check your inbox and spam folder." };
+}
+
+export async function resetPasswordAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const password = String(fd.get("password") ?? "");
+  if (password.length < 8 || !/[0-9]/.test(password) || !/[A-Za-z]/.test(password)) return { ok: false, fieldErrors: { password: "At least 8 characters, with a letter and a number" } };
+  if (password !== String(fd.get("confirm") ?? "")) return { ok: false, fieldErrors: { confirm: "Passwords don't match" } };
+  if (!isSupabaseConfigured()) return { ok: false, demo: true, error: "Not available in demo mode." };
+  const sb = (await getSupabase())!;
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) return { ok: false, error: error.message.includes("session") ? "This reset link has expired. Request a new one." : error.message };
+  redirect("/dashboard");
+}
+
+export async function markNotificationsReadAction(): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: true, demo: true };
+  const auth = await requireUser(); if (auth.error) return auth.error;
+  const sb = (await getSupabase())!;
+  await sb.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", auth.user.id).is("read_at", null);
+  return { ok: true };
 }
 
 /* =============================================================== FAVOURITES */
@@ -348,7 +469,7 @@ export async function openDisputeAction(input: { contextType: string; contextId:
   const sb = (await getSupabase())!;
   const { error } = await sb.from("disputes").insert({ opened_by: auth.user.id, context_type: input.contextType, context_id: input.contextId, description: input.description });
   if (error) return { ok: false, error: error.message };
-  return { ok: true, message: "Dispute opened. The NESTRA team will review it." };
+  return { ok: true, message: "Dispute opened. The NUSTStore team will review it." };
 }
 
 /* =============================================================== ADMIN */

@@ -18,7 +18,7 @@ export default async function SupportPage({ searchParams }: { searchParams: SP }
           <li><strong>Problem with a request?</strong> Open a dispute from the request in your dashboard so both sides and the timeline are attached.</li>
           <li><strong>Become a provider.</strong> Accommodation and cleaning providers are approved by our team before listing.</li>
           <li><strong>Report a listing.</strong> Tell us what&rsquo;s wrong and we&rsquo;ll review it.</li>
-          {SITE.whatsapp && <li><a href={SITE.whatsapp} className="font-semibold text-forest underline" target="_blank" rel="noreferrer">Join the NESTRA WhatsApp community</a></li>}
+          {SITE.whatsapp && <li><a href={SITE.whatsapp} className="font-semibold text-forest underline" target="_blank" rel="noreferrer">Join the NUSTStore WhatsApp community</a></li>}
         </ul>
       </div>
       <SupportForm topic={topic} listing={sp.report ? String(sp.report) : undefined} email={SITE.supportEmail} />

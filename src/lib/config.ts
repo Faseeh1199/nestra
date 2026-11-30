@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "NESTRA",
+  name: "NUSTStore",
   tagline: "Live Smart. Share More.",
   market: "NUST Islamabad",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_COMMUNITY_URL || "",
@@ -12,7 +12,7 @@ export function isSupabaseConfigured() {
 
 /** Accepted e-mail domains. Never hard-coded: must be configured explicitly. */
 export function allowedEmailDomains(): string[] {
-  return (process.env.NESTRA_ALLOWED_EMAIL_DOMAINS || "")
+  return (process.env.NUSTSTORE_ALLOWED_EMAIL_DOMAINS || "")
     .split(",")
     .map((d) => d.trim().toLowerCase().replace(/^@/, ""))
     .filter(Boolean);

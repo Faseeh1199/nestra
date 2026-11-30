@@ -105,7 +105,7 @@ export function RentalBooking({ id, title, rates, deposit, booked, managed }: {
 
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" className="mt-1 h-4 w-4 accent-forest" checked={wantManaged} disabled={managed} onChange={(e) => setWantManaged(e.target.checked)} />
-        <span><strong>Managed rental</strong> — the NESTRA desk holds the deposit and checks the item at handover and return.{managed && " Required for this item."}</span>
+        <span><strong>Managed rental</strong> — the NUSTStore desk holds the deposit and checks the item at handover and return.{managed && " Required for this item."}</span>
       </label>
       <div>
         <label className="label" htmlFor="rent-msg">Message to lender (optional)</label>
@@ -113,7 +113,7 @@ export function RentalBooking({ id, title, rates, deposit, booked, managed }: {
       </div>
       <Result r={result} />
       <Submit pending={pending}>Request rental</Submit>
-      <p className="text-[11px] text-stone">No payment now. Charges are confirmed by the lender and settled in person (or via the NESTRA desk for managed rentals).</p>
+      <p className="text-[11px] text-stone">No payment now. Charges are confirmed by the lender and settled in person (or via the NUSTStore desk for managed rentals).</p>
       <PrivacyNote />
     </form>
   );

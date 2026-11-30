@@ -3,8 +3,8 @@ import { Container } from "@/components/section";
 
 const POLICIES: Record<string, { title: string; body: string[] }> = {
   terms: { title: "Terms of use", body: [
-    "NESTRA is a student-run marketplace platform for NUST students. It is not an official service of NUST.",
-    "Transactions are agreements between students. NESTRA does not currently process payments; any payment is arranged directly between the parties, or via the NESTRA desk for managed rentals.",
+    "NUSTStore is a student-run marketplace platform for NUST students. It is not an official service of NUST.",
+    "Transactions are agreements between students. NUSTStore does not currently process payments; any payment is arranged directly between the parties, or via the NUSTStore desk for managed rentals.",
     "You must list items honestly, keep your account details accurate and comply with university rules and Pakistani law.",
     "We may remove listings or suspend accounts that breach these terms or our community guidelines.",
     "Draft policy — to be reviewed before public launch.",

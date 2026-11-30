@@ -29,7 +29,7 @@ export default async function StayPage({ searchParams }: { searchParams: SP }) {
         extraSorts={[{ value: "distance", label: "Distance from NUST" }]}
         intro={
           <p className="mb-8 flex items-start gap-2 bg-sage-mist p-4 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
-            <span><strong>Verified visit</strong> appears only after a NESTRA team member has visited the property. Listings without it have not been visited yet — inspect before paying any deposit.</span>
+            <span><strong>Verified visit</strong> appears only after a NUSTStore team member has visited the property. Listings without it have not been visited yet — inspect before paying any deposit.</span>
           </p>
         }
         defs={[

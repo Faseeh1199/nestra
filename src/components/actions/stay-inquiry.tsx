@@ -38,7 +38,7 @@ export function StayInquiry({ id, title, availableFrom }: { id: string; title: s
       </div>
       <Result r={state} />
       <Submit pending={pending}>Send inquiry</Submit>
-      <p className="text-[11px] text-stone">Visit before paying any deposit. NESTRA never asks you to pay a provider in advance.</p>
+      <p className="text-[11px] text-stone">Visit before paying any deposit. NUSTStore never asks you to pay a provider in advance.</p>
       <PrivacyNote />
     </form>
   );

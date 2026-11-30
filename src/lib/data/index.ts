@@ -82,7 +82,7 @@ function applyQuery<T extends Listing>(rows: T[], q: ListingQuery): T[] {
 /* ------------------------------------------------------------ supabase mappers */
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const owner = (p: Row | null) => ({
-  id: p?.id ?? "", name: p?.full_name ?? "NESTRA member", school: p?.school ?? undefined,
+  id: p?.id ?? "", name: p?.full_name ?? "NUSTStore member", school: p?.school ?? undefined,
   studentVerified: !!p?.student_verified, memberSince: p?.created_at ?? new Date().toISOString(),
 });
 const storageUrl = (path: string) =>
@@ -92,7 +92,7 @@ function mapReport(r: Row | undefined): InspectionReport | null {
   if (!r) return null;
   return {
     id: r.id, templateKey: r.inspection_templates?.key as TemplateKey, status: r.status, inspectedOn: r.inspected_on,
-    inspector: r.inspection_team || "NESTRA Quality Team", notes: r.notes ?? "", photos: r.photos ?? [],
+    inspector: r.inspection_team || "NUSTStore Quality Team", notes: r.notes ?? "", photos: r.photos ?? [],
     criteria: (r.inspection_scores ?? []).map((s: Row) => ({
       key: s.inspection_criteria.key, label: s.inspection_criteria.label, weight: Number(s.inspection_criteria.weight), score: s.score, note: s.note,
     })),
@@ -191,13 +191,19 @@ async function all(module: Module): Promise<Listing[]> {
     };
     return map[module];
   }
-  switch (module) {
-    case "stay": return sbStays();
-    case "care": return (await sbServices()).filter(publiclyOffered);
-    case "rent": return sbItems("rent");
-    case "sale": return sbItems("sale");
-    case "swap": return sbItems("swap");
-    case "donate": return sbItems("donation");
+  try {
+    switch (module) {
+      case "stay": return await sbStays();
+      case "care": return (await sbServices()).filter(publiclyOffered);
+      case "rent": return await sbItems("rent");
+      case "sale": return await sbItems("sale");
+      case "swap": return await sbItems("swap");
+      case "donate": return await sbItems("donation");
+    }
+  } catch (e) {
+    // Keep the site up if one query fails; the error is visible in the hosting logs.
+    console.error(`[data] failed to load ${module}:`, (e as Error).message);
+    return [];
   }
 }
 

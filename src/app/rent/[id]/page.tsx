@@ -27,7 +27,7 @@ export default async function RentDetail({ params }: P) {
         ["Security deposit", formatPKR(l.deposit)],
         ["Condition (owner-stated)", CONDITION_LABEL[l.condition]],
         ["Pickup", l.location],
-        ["Managed by NESTRA", yesNo(l.managed)],
+        ["Managed by NUSTStore", yesNo(l.managed)],
       ]}
       extra={<section><h2 className="display text-3xl">Rental instructions</h2><p className="mt-4 text-[15px] text-charcoal/85">{l.instructions}</p></section>}
     />

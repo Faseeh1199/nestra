@@ -46,7 +46,7 @@ export function PurchasePanel({ id, title, price, negotiable }: { id: string; ti
       </div>
       <Result r={r} />
       <Submit pending={pending}>{mode === "offer" ? `Send offer · ${formatPKR(offer)}` : "Request to buy"}</Submit>
-      <p className="text-[11px] text-stone">NESTRA doesn&rsquo;t take online payments yet. Once the seller accepts, you&rsquo;ll arrange payment and pickup together.</p>
+      <p className="text-[11px] text-stone">NUSTStore doesn&rsquo;t take online payments yet. Once the seller accepts, you&rsquo;ll arrange payment and pickup together.</p>
       <PrivacyNote />
     </form>
   );

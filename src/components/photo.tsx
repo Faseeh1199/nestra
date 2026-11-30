@@ -31,7 +31,7 @@ export function Photo({
       {state === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-sage-mist to-beige text-forest/60">
           <Icon className="h-8 w-8" strokeWidth={1.25} />
-          <span className="eyebrow text-[9px] text-forest/50">NESTRA</span>
+          <span className="eyebrow text-[9px] text-forest/50">NUSTStore</span>
         </div>
       )}
     </div>

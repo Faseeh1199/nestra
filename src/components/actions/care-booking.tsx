@@ -1,22 +1,24 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { bookCleaningAction, type ActionResult } from "@/app/actions";
+import { useEffect, useState } from "react";
+import { bookCleaningAction } from "@/app/actions";
+import { useUploadForm } from "@/lib/upload";
 import { recordActivity } from "@/lib/local-store";
 import { formatPKR } from "@/lib/utils";
 import { FieldError, Result, Submit } from "./shared";
 
 export function CareBooking({ id, title, price }: { id: string; title: string; price: number }) {
-  const [state, action, pending] = useActionState<ActionResult | null, FormData>(bookCleaningAction, null);
+  const { state, onSubmit, pending } = useUploadForm(bookCleaningAction, "private-uploads");
   const [qty, setQty] = useState(1);
   const [item, setItem] = useState("");
+  const [when, setWhen] = useState("");
   useEffect(() => {
     if (state?.ok && state.demo) recordActivity({ id: state.id!, kind: "care", title, detail: `${qty} × ${item} · est. ${formatPKR(price * qty)}`, href: `/care/${id}` });
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   if (state?.ok) return <Result r={state} />;
-  const minDate = new Date(Date.now() + 3600000).toISOString().slice(0, 16);
+  const minDate = new Date(Date.now() + 3600000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <input type="hidden" name="serviceId" value={id} />
       <ol className="space-y-4">
         <li>
@@ -33,7 +35,9 @@ export function CareBooking({ id, title, price }: { id: string; title: string; p
         </li>
         <li>
           <label className="label" htmlFor="preferred_at">3 · Preferred date & time</label>
-          <input id="preferred_at" name="preferred_at" type="datetime-local" min={minDate} className="field" aria-invalid={!!state?.fieldErrors?.preferred_at} />
+          <input id="preferred_at" type="datetime-local" min={minDate} className="field" value={when} onChange={(e) => setWhen(e.target.value)} aria-invalid={!!state?.fieldErrors?.preferred_at} />
+          {/* send an absolute time so the server (UTC) stores the student's local time correctly */}
+          <input type="hidden" name="preferred_at" value={when ? new Date(when).toISOString() : ""} />
           <FieldError r={state} name="preferred_at" />
         </li>
         <li>
@@ -47,7 +51,7 @@ export function CareBooking({ id, title, price }: { id: string; title: string; p
       </div>
       <Result r={state} />
       <Submit pending={pending}>Request booking</Submit>
-      <p className="text-[11px] text-stone">The provider confirms the final price after seeing your item. You pay on completion — no advance payment through NESTRA.</p>
+      <p className="text-[11px] text-stone">The provider confirms the final price after seeing your item. You pay on completion — no advance payment through NUSTStore.</p>
     </form>
   );
 }

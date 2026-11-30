@@ -12,7 +12,7 @@ const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", 
 const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "NESTRA — Live Smart. Share More.", template: "%s · NESTRA" },
+  title: { default: "NUSTStore — Live Smart. Share More.", template: "%s · NUSTStore" },
   description: "The campus lifestyle marketplace for NUST students: find a stay, rent, swap, buy & sell, donate and book cleaning — with inspection-backed trust.",
 };
 

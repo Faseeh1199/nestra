@@ -1,4 +1,4 @@
-# NESTRA — Live Smart. Share More.
+# NUSTStore — Live Smart. Share More.
 
 A campus lifestyle & sharing marketplace for NUST students: **Stay · Rent · Swap · Buy & Sell · Donate · Care & Cleaning**, tied together by an inspection-based trust system.
 
@@ -15,9 +15,10 @@ With no Supabase keys the app runs in **demo mode**: fictional sample listings a
 
 ## Go live with Supabase
 
-1. Create a Supabase project and copy `.env.example` → `.env.local`; fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-2. Apply the migrations in `supabase/migrations/` (`supabase db push`, or paste them into the SQL editor in order).
-3. **Confirm the accepted NUST e-mail domains with NUST IT**, then set them in both `NESTRA_ALLOWED_EMAIL_DOMAINS` and `platform_settings.allowed_email_domains`. Registration is closed until you do — no domain is assumed.
+1. Follow **SETUP-GUIDE.md** (plain-language, step by step). Summary:
+   Create a Supabase project and copy `.env.example` → `.env.local`; fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Run `supabase/setup.sql` in the Supabase SQL editor (or `supabase db push` with the CLI).
+3. **Confirm the accepted NUST e-mail domains with NUST IT**, then set them in both `NUSTSTORE_ALLOWED_EMAIL_DOMAINS` and `platform_settings.allowed_email_domains`. Registration is closed until you do — no domain is assumed.
 4. Make yourself an admin: `insert into user_roles (user_id, role) values ('<your-uuid>', 'super_admin');`
 5. In Supabase Auth settings, enable e-mail confirmation and set the redirect URL to `<site>/auth/callback`.
 
@@ -42,7 +43,7 @@ With no Supabase keys the app runs in **demo mode**: fictional sample listings a
 - "Verified visit" on accommodation is written only by staff (DB trigger blocks providers from setting it).
 - Specialist cleaning services (e.g. internal electronics) are hidden and blocked by a DB constraint until a qualified provider is confirmed.
 - Donation impact numbers are computed from completed donations (`donation_impact` view) — never hard-coded.
-- No cart or payment gateway: purchases are request-to-buy; payments are coordinated between students (or the NESTRA desk for managed rentals).
+- No cart or payment gateway: purchases are request-to-buy; payments are coordinated between students (or the NUSTStore desk for managed rentals).
 - Contact numbers stay private; `get_contact_for()` releases them only after a request is accepted.
 - Rental double-booking is prevented by a Postgres exclusion constraint on confirmed date ranges, as well as in the calendar UI.
 

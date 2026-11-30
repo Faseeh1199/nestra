@@ -25,7 +25,7 @@ export default function RegisterPage() {
       </div>
       <div className="px-4 py-14 sm:px-10 lg:col-span-3">
         <div className="mx-auto max-w-xl">
-          <p className="eyebrow text-brass">Join NESTRA</p>
+          <p className="eyebrow text-brass">Join NUSTStore</p>
           <h1 className="display mt-2 text-5xl">Create your student account</h1>
           <p className="mt-2 text-sm text-stone">
             {domains.length

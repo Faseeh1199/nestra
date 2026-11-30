@@ -18,7 +18,7 @@ export default async function RentPage({ searchParams }: { searchParams: SP }) {
           { type: "select", key: "period", label: "Rental period", options: [{ value: "day", label: "Daily" }, { value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }] },
           priceRange("Daily rate (PKR)"),
           conditionFilter, locationFilter,
-          { type: "toggles", label: "Options", options: [{ key: "managed", label: "Managed by NESTRA" }, { key: "inspected", label: "Inspected only" }, { key: "verified", label: "Verified students" }] },
+          { type: "toggles", label: "Options", options: [{ key: "managed", label: "Managed by NUSTStore" }, { key: "inspected", label: "Inspected only" }, { key: "verified", label: "Verified students" }] },
         ]} />
     </>
   );

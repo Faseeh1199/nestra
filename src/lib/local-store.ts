@@ -43,7 +43,7 @@ export function useLocal<T>(key: string, fallback: T): T {
 /* ---------- wishlist ---------- */
 export interface WishEntry { id: string; module: string; title: string; image?: string; price: string; href: string }
 const EMPTY_WISH: WishEntry[] = [];
-export const WISH_KEY = "nestra.wishlist";
+export const WISH_KEY = "nuststore.wishlist";
 export const useWishlist = () => useLocal<WishEntry[]>(WISH_KEY, EMPTY_WISH);
 export function toggleWish(entry: WishEntry) {
   const list = read<WishEntry[]>(WISH_KEY, EMPTY_WISH);
@@ -58,7 +58,7 @@ export interface Activity {
   id: string; kind: ActivityKind; title: string; detail: string; href?: string; status: string; createdAt: string;
 }
 const EMPTY_ACT: Activity[] = [];
-export const ACT_KEY = "nestra.demo.activity";
+export const ACT_KEY = "nuststore.demo.activity";
 export const useActivity = () => useLocal<Activity[]>(ACT_KEY, EMPTY_ACT);
 export function recordActivity(a: Omit<Activity, "createdAt" | "status"> & { status?: string }) {
   const list = read<Activity[]>(ACT_KEY, EMPTY_ACT);

@@ -76,7 +76,7 @@ export default async function Home() {
       {/* ------------------------------------------------ SIX BANNERS */}
       <section className="py-20">
         <Container>
-          <SectionHeading eyebrow="One platform, six ways to live smarter" title="Shop the campus, your way" intro="From your first room to your final-year clear-out — NESTRA keeps every part of student life within reach." />
+          <SectionHeading eyebrow="One platform, six ways to live smarter" title="Shop the campus, your way" intro="From your first room to your final-year clear-out — NUSTStore keeps every part of student life within reach." />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
             {MODULE_ORDER.map((k, i) => {
               const m = MODULES[k];
@@ -104,7 +104,7 @@ export default async function Home() {
       <section className="bg-ivory py-20">
         <Container>
           <SectionHeading eyebrow="Featured accommodation" title="Stays near NUST" href="/stay" linkLabel="All stays" />
-          <ProductRail items={[...d.stays].sort((a, b) => Number(!!b.verifiedAt) - Number(!!a.verifiedAt))} />
+          <ProductRail items={[...d.stays].sort((a, b) => Number(!!b.verifiedAt) - Number(!!a.verifiedAt))} emptyText="No stays listed yet." emptyHref="/support?topic=accommodation-provider" />
         </Container>
       </section>
 
@@ -112,7 +112,7 @@ export default async function Home() {
       <section className="py-20">
         <Container>
           <SectionHeading eyebrow="Trending on campus" title="What NUST is looking at" href="/search" />
-          <ProductRail items={d.trending} showKind />
+          <ProductRail items={d.trending.length ? d.trending : d.recent} showKind />
         </Container>
       </section>
 
@@ -121,7 +121,7 @@ export default async function Home() {
         <div className="grid lg:grid-cols-2">
           <Photo src={img("photo-1529156069898-49953e39b3ac", 1600)} alt="Friends exchanging items on campus" kind="swap" className="min-h-[360px] lg:min-h-[620px]" />
           <div className="flex flex-col justify-center px-6 py-14 sm:px-12 lg:px-20">
-            <p className="eyebrow text-sand">The NESTRA difference</p>
+            <p className="eyebrow text-sand">The NUSTStore difference</p>
             <h2 className="display mt-4 text-5xl lg:text-6xl">Swap, don&rsquo;t shop.</h2>
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ivory/80">
               Your old calculator is someone&rsquo;s exam lifeline. Their spare textbook is your next semester. List what you have, say what you need, and propose a fair exchange — with an optional cash top-up when values don&rsquo;t quite match.
@@ -139,7 +139,7 @@ export default async function Home() {
       <section className="py-20">
         <Container>
           <SectionHeading eyebrow="Student swap picks" title="Ready to trade" href="/swap" />
-          <ProductRail items={d.swaps} />
+          <ProductRail items={d.swaps} emptyText="No swaps yet." emptyHref="/sell?type=swap" />
         </Container>
       </section>
 
@@ -153,7 +153,7 @@ export default async function Home() {
       <section className="bg-sage-mist py-20">
         <Container>
           <SectionHeading eyebrow="Popular rental items" title="Borrow it for the week" href="/rent" intro="Daily, weekly and monthly rates with a live availability calendar — no double bookings." />
-          <ProductRail items={[...d.rentals].sort((a, b) => b.reviews.count - a.reviews.count)} />
+          <ProductRail items={[...d.rentals].sort((a, b) => b.reviews.count - a.reviews.count)} emptyText="No rentals yet." emptyHref="/sell?type=rent" />
         </Container>
       </section>
 
@@ -178,7 +178,7 @@ export default async function Home() {
               <p className="mt-3 text-[11px] text-stone">Calculated from recorded donations{demo ? " in the sample dataset" : ""}.</p>
               <Button asChild variant="outline" className="mt-8"><Link href="/donate">See what&rsquo;s free</Link></Button>
             </div>
-            <div className="lg:col-span-8"><ProductRail items={d.donations} /></div>
+            <div className="lg:col-span-8"><ProductRail items={d.donations} emptyText="No free items yet." emptyHref="/sell?type=donation" /></div>
           </div>
         </Container>
       </section>
@@ -187,6 +187,7 @@ export default async function Home() {
       <section className="bg-ivory py-20">
         <Container>
           <SectionHeading eyebrow="Clean & care" title="Fresh, without the hassle" href="/care" linkLabel="All services" intro="Picked up from your hostel, returned looking new. Drag to compare." />
+          {d.services.filter((s) => s.before && s.after).length === 0 && <ProductRail items={d.services} emptyText="Cleaning services are coming soon." emptyHref="/support?topic=cleaning-provider" />}
           <div className="grid gap-8 md:grid-cols-3">
             {d.services.filter((s) => s.before && s.after).slice(0, 3).map((s) => (
               <div key={s.id} className="bg-white">
@@ -206,9 +207,9 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------ MOST TRUSTED */}
-      <section className="py-20">
+      {d.trusted.length > 0 && <section className="py-20">
         <Container>
-          <SectionHeading eyebrow="Most trusted listings" title="Inspected by NESTRA" href="/search?inspected=1" intro="Ranked by weighted inspection score — hygiene, condition, functionality, safety and more, assessed in person." />
+          <SectionHeading eyebrow="Most trusted listings" title="Inspected by NUSTStore" href="/search?inspected=1" intro="Ranked by weighted inspection score — hygiene, condition, functionality, safety and more, assessed in person." />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {d.trusted.slice(0, 6).map((l, i) => (
               <Link key={l.id} href={hrefFor(l.module, l.id)} className="group flex gap-4 border border-line bg-white p-3 transition-colors hover:border-forest">
@@ -225,12 +226,12 @@ export default async function Home() {
             ))}
           </div>
         </Container>
-      </section>
+      </section>}
 
       {/* ------------------------------------------------ HOW IT WORKS */}
       <section className="border-y border-line bg-paper py-20" id="how">
         <Container>
-          <SectionHeading eyebrow="How NESTRA works" title="Simple. Verified. Student-first." href="/how-it-works" linkLabel="Learn more" />
+          <SectionHeading eyebrow="How NUSTStore works" title="Simple. Verified. Student-first." href="/how-it-works" linkLabel="Learn more" />
           <div className="grid gap-10 md:grid-cols-4">
             {[
               { I: Users, t: "Join with your NUST e-mail", b: "Every member is a verified student. Providers and inspectors are approved separately." },
@@ -278,8 +279,8 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* ------------------------------------------------ REVIEWS */}
-      <section className="bg-forest-deep py-20 text-ivory">
+      {/* ------------------------------------------------ REVIEWS (sample testimonials only in demo mode) */}
+      {demo && <section className="bg-forest-deep py-20 text-ivory">
         <Container>
           <p className="eyebrow text-sand">Student reviews {demo && <span className="ml-2 text-ivory/50">· sample testimonials</span>}</p>
           <h2 className="display mt-2 text-5xl">Heard around campus</h2>
@@ -293,7 +294,7 @@ export default async function Home() {
             ))}
           </div>
         </Container>
-      </section>
+      </section>}
 
       {/* ------------------------------------------------ FAQ */}
       <section className="py-20" id="faq">

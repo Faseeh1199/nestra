@@ -79,7 +79,7 @@ export function InspectionReportPanel({ report }: { report: InspectionReport | n
       <div className="border border-dashed border-line bg-white p-6">
         <p className="eyebrow text-stone">Inspection report</p>
         <p className="mt-2 text-sm text-stone">
-          This listing has not been inspected by NESTRA. Details are provided by the owner. Inspection badges appear only after a recorded, approved inspection.
+          This listing has not been inspected by NUSTStore. Details are provided by the owner. Inspection badges appear only after a recorded, approved inspection.
         </p>
       </div>
     );

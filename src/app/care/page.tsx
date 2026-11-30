@@ -15,7 +15,7 @@ export default async function CarePage({ searchParams }: { searchParams: SP }) {
         intro={
           <>
             <div className="mb-6"><CategoryChips module="care" active={q.category as string} /></div>
-            <p className="mb-8 text-sm text-stone">Electronics cleaning is offered only where a qualified technician has been confirmed by NESTRA, and covers exterior cleaning unless stated.</p>
+            <p className="mb-8 text-sm text-stone">Electronics cleaning is offered only where a qualified technician has been confirmed by NUSTStore, and covers exterior cleaning unless stated.</p>
           </>
         }
         defs={[categoryFilter("care"), priceRange("Starting price (PKR)"), { type: "toggles", label: "Trust", options: [{ key: "inspected", label: "Quality-audited only" }] }]} />

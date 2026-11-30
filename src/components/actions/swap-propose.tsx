@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { proposeSwapAction, type ActionResult } from "@/app/actions";
+import { useEffect, useState } from "react";
+import { proposeSwapAction } from "@/app/actions";
+import { useUploadForm } from "@/lib/upload";
 import { recordActivity } from "@/lib/local-store";
 import { FieldError, PrivacyNote, Result, Submit } from "./shared";
 
 export function SwapPropose({ id, title, wants }: { id: string; title: string; wants: string[] }) {
-  const [state, action, pending] = useActionState<ActionResult | null, FormData>(proposeSwapAction, null);
+  const { state, onSubmit, pending } = useUploadForm(proposeSwapAction);
   const [offer, setOffer] = useState("");
   const [cash, setCash] = useState(0);
   useEffect(() => {
@@ -15,7 +16,7 @@ export function SwapPropose({ id, title, wants }: { id: string; title: string; w
 
   if (state?.ok) return <Result r={state} />;
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <input type="hidden" name="itemId" value={id} />
       {wants.length > 0 && (
         <div>

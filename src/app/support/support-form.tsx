@@ -15,7 +15,7 @@ export function SupportForm({ topic, listing, email }: { topic: string; listing?
   return (
     <form className="space-y-4 border border-line bg-white p-6" onSubmit={(e) => {
       e.preventDefault();
-      if (email) window.location.href = `mailto:${email}?subject=${encodeURIComponent("[NESTRA] " + TOPICS[t])}&body=${encodeURIComponent(msg)}`;
+      if (email) window.location.href = `mailto:${email}?subject=${encodeURIComponent("[NUSTStore] " + TOPICS[t])}&body=${encodeURIComponent(msg)}`;
       setSent(true);
     }}>
       <div><label className="label" htmlFor="topic">Topic</label>

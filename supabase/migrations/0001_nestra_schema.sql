@@ -1,5 +1,5 @@
 -- =====================================================================
--- NESTRA – Campus Lifestyle & Sharing Marketplace
+-- NUSTStore – Campus Lifestyle & Sharing Marketplace
 -- Initial schema: tables, enums, indexes, constraints, triggers, RLS.
 -- Target: Supabase (PostgreSQL 15+). Run with `supabase db push`.
 -- =====================================================================
@@ -212,7 +212,7 @@ create table items (
   rate_month integer check (rate_month >= 0),
   security_deposit integer check (security_deposit >= 0),
   rental_instructions text,
-  managed_rental boolean default false,      -- NESTRA team facilitates
+  managed_rental boolean default false,      -- NUSTStore team facilitates
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint sale_needs_price check (listing_type <> 'sale' or price is not null),

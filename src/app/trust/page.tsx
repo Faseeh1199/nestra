@@ -15,14 +15,14 @@ export default function TrustPage() {
         <Photo src={img("photo-1581578731548-c64695cc6952", 2000)} alt="Inspector examining an item" kind="care" priority className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-r from-forest-deep/90 to-forest-deep/30" />
         <Container className="relative flex h-full flex-col justify-end pb-12 text-ivory">
-          <p className="eyebrow text-sand">The NESTRA standard</p>
+          <p className="eyebrow text-sand">The NUSTStore standard</p>
           <h1 className="display mt-3 max-w-3xl text-5xl md:text-7xl">Trust you can read, not just a star.</h1>
         </Container>
       </section>
       <Container className="py-16">
         <div className="grid gap-6 md:grid-cols-3">
           {[
-            { I: ClipboardCheck, t: "Platform inspection", b: "A NESTRA inspector physically assesses the item, room or service using a category-specific checklist. A weighted score and badge appear only after the report is approved." },
+            { I: ClipboardCheck, t: "Platform inspection", b: "A NUSTStore inspector physically assesses the item, room or service using a category-specific checklist. A weighted score and badge appear only after the report is approved." },
             { I: MessageSquareQuote, t: "Student reviews", b: "Ratings from students who completed a transaction. Shown separately — they never change the inspection score." },
             { I: Tag, t: "Seller-stated condition", b: "What the owner says about their item. Always labelled as seller-provided so you know whose claim it is." },
           ].map(({ I, t, b }) => (

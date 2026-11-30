@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import type { DashData, DashRequest, ReqKind } from "@/lib/data/dashboard";
 import { useActivity, useWishlist, setActivityStatus, clearActivity, type Activity } from "@/lib/local-store";
-import { updateRequestStatusAction, signOutAction, openDisputeAction, setMyListingStatusAction } from "@/app/actions";
+import { updateRequestStatusAction, signOutAction, openDisputeAction, setMyListingStatusAction, updateRoomsAction, markNotificationsReadAction } from "@/app/actions";
 import { Photo } from "@/components/photo";
 import { EmptyState } from "@/components/section";
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,7 @@ export function DashboardView({ demo, data, initialTab }: { demo: boolean; data:
       )}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="eyebrow text-brass">My NESTRA</p>
+          <p className="eyebrow text-brass">My NUSTStore</p>
           <h1 className="display mt-1 text-5xl">Hello, {name.split(" ")[0]}.</h1>
           <p className="mt-1 text-sm text-stone">{roles.map((r) => r.replace("_", " ")).join(" · ")}{data?.profile?.student_verified ? " · Verified student" : ""}</p>
         </div>
@@ -94,9 +94,10 @@ export function DashboardView({ demo, data, initialTab }: { demo: boolean; data:
       <div className="mt-8 grid gap-10 lg:grid-cols-[240px_1fr]">
         <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0" aria-label="Dashboard sections">
           {TABS.filter((t) => t.k !== "properties" || roles.some((r) => r === "accommodation_provider" || r === "cleaning_provider") || demo).map(({ k, l, I }) => (
-            <button key={k} onClick={() => { setTab(k); history.replaceState(null, "", `?tab=${k}`); }}
+            <button key={k} onClick={() => { setTab(k); history.replaceState(null, "", `?tab=${k}`); if (k === "notifications" && !demo) void markNotificationsReadAction(); }}
               className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5 text-left text-[13px] transition-colors", tab === k ? "bg-forest text-ivory" : "hover:bg-sage-mist")}>
               <I className="h-4 w-4" strokeWidth={1.6} />{l}
+              {k === "notifications" && !demo && (data?.notifications.filter((n) => !n.read).length ?? 0) > 0 && <span className="ml-auto rounded-full bg-clay px-1.5 text-[10px] text-white">{data!.notifications.filter((n) => !n.read).length}</span>}
               {k === "requests" && incoming.filter((r) => r.status === "pending").length > 0 && <span className="ml-auto rounded-full bg-brass px-1.5 text-[10px] text-white">{incoming.filter((r) => r.status === "pending").length}</span>}
             </button>
           ))}
@@ -149,7 +150,7 @@ export function DashboardView({ demo, data, initialTab }: { demo: boolean; data:
                 </>
               ) : (
                 <div className="border border-line bg-white p-6 text-sm">
-                  <p>Accommodation and cleaning providers must be approved by the NESTRA team before they can list. Approved providers can create listings, upload photographs, update room availability and respond to inquiries here.</p>
+                  <p>Accommodation and cleaning providers must be approved by the NUSTStore team before they can list. Approved providers can create listings, upload photographs, update room availability and respond to inquiries here.</p>
                   <Button asChild variant="outline" className="mt-4"><Link href="/support?topic=accommodation-provider">Apply as a provider</Link></Button>
                 </div>
               )}
@@ -259,7 +260,7 @@ function Profile({ data, demo }: { data: DashData | null; demo: boolean }) {
           <div key={k}><dt className="label">{k}</dt><dd className="border border-line bg-paper px-3 py-2.5">{v || "—"}</dd></div>
         ))}
       </dl>
-      <p className="mt-6 text-xs text-stone">Student verification status is set by NESTRA administrators and cannot be changed here.</p>
+      <p className="mt-6 text-xs text-stone">Student verification status is set by NUSTStore administrators and cannot be changed here.</p>
     </div>
   );
 }
@@ -301,8 +302,10 @@ function MyListings({ listings, demo }: { listings: DashData["listings"]; demo: 
               </div>
               <Status s={l.status} />
             </div>
+            {l.kind === "stay" && !demo && <RoomsEditor id={l.id} />}
             {l.kind === "item" && (
               <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.1em]">
+                {!demo && ["active", "paused", "rejected", "pending_review"].includes(l.status) && <Link href={`/sell?edit=${l.id}`} className="border border-line px-3 py-1.5">Edit</Link>}
                 {l.status === "active" && <button disabled={pending} onClick={() => act(l.id, "paused")} className="border border-line px-3 py-1.5">Pause</button>}
                 {l.status === "paused" && <button disabled={pending} onClick={() => act(l.id, "active")} className="bg-forest px-3 py-1.5 text-ivory">Resume</button>}
                 {["active", "paused", "reserved"].includes(l.status) && <button disabled={pending} onClick={() => act(l.id, "completed")} className="border border-forest px-3 py-1.5 text-forest">Mark as sold</button>}
@@ -313,5 +316,19 @@ function MyListings({ listings, demo }: { listings: DashData["listings"]; demo: 
         ))}
       </ul>
     </div>
+  );
+}
+
+function RoomsEditor({ id }: { id: string }) {
+  const [rooms, setRooms] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <form className="mt-3 flex flex-wrap items-center gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await updateRoomsAction({ id, rooms: Number(rooms) }); setMsg(r.ok ? r.message ?? "Saved." : r.error ?? "Error"); }); }}>
+      <label htmlFor={`rooms-${id}`} className="text-stone">Rooms available now</label>
+      <input id={`rooms-${id}`} type="number" min={0} value={rooms} onChange={(e) => setRooms(e.target.value)} className="field !w-24 !py-1.5" required />
+      <button disabled={pending} className="bg-forest px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ivory">Update</button>
+      {msg && <span className="text-xs text-stone">{msg}</span>}
+    </form>
   );
 }

@@ -13,8 +13,10 @@ import { Photo } from "../photo";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="group flex flex-col items-start leading-none" aria-label="NESTRA home">
-      <span className={cn("display text-[30px] tracking-[0.18em]", light ? "text-ivory" : "text-forest")}>NESTRA</span>
+    <Link href="/" className="group flex flex-col items-start leading-none" aria-label="NUSTStore home">
+      <span className={cn("display text-[30px] leading-none tracking-[0.04em]", light ? "text-ivory" : "text-forest")}>
+        <span className="font-semibold">NUST</span><em className="font-normal">Store</em>
+      </span>
       <span className={cn("mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.32em]", light ? "text-ivory/70" : "text-stone")}>Live Smart · Share More</span>
     </Link>
   );
@@ -158,7 +160,7 @@ export function Header({ signedIn, demo }: { signedIn: boolean; demo: boolean })
               <Link href="/wishlist" className="flex items-center gap-3 py-2"><Heart className="h-4 w-4" /> Wishlist ({wish.length})</Link>
               <Link href="/dashboard" className="flex items-center gap-3 py-2"><UserRound className="h-4 w-4" /> My account</Link>
               <Link href="/trust" className="py-2 text-stone">Inspection & trust</Link>
-              <Link href="/how-it-works" className="py-2 text-stone">How NESTRA works</Link>
+              <Link href="/how-it-works" className="py-2 text-stone">How NUSTStore works</Link>
             </div>
           </nav>
         </aside>
@@ -190,10 +192,10 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <div className={cn("fixed inset-0 z-50", open ? "visible" : "invisible")} aria-hidden={!open}>
       <div className={cn("absolute inset-0 bg-charcoal/40 transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={onClose} />
-      <div role="dialog" aria-label="Search NESTRA" className={cn("absolute inset-x-0 top-0 bg-paper transition-transform duration-300", open ? "translate-y-0" : "-translate-y-full")}>
+      <div role="dialog" aria-label="Search NUSTStore" className={cn("absolute inset-x-0 top-0 bg-paper transition-transform duration-300", open ? "translate-y-0" : "-translate-y-full")}>
         <div className="mx-auto max-w-4xl px-5 py-8 md:py-12">
           <div className="flex items-center justify-between">
-            <p className="eyebrow text-stone">Search all of NESTRA</p>
+            <p className="eyebrow text-stone">Search all of NUSTStore</p>
             <button onClick={onClose} aria-label="Close search" className="p-2"><X className="h-5 w-5" /></button>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) go(q.trim()); }} className="mt-4 flex items-center gap-3 border-b-2 border-forest pb-3">

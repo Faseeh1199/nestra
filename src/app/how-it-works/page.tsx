@@ -4,7 +4,7 @@ import { MODULES, MODULE_ORDER } from "@/lib/modules";
 import { Container } from "@/components/section";
 import { Photo } from "@/components/photo";
 
-export const metadata: Metadata = { title: "How NESTRA works" };
+export const metadata: Metadata = { title: "How NUSTStore works" };
 
 const FLOWS: Record<string, string[]> = {
   stay: ["Filter by distance, rent and facilities", "Read the inspection report and visit status", "Send an inquiry with your move-in date", "Provider accepts — contact details are shared", "Visit before paying any deposit"],
@@ -18,9 +18,9 @@ const FLOWS: Record<string, string[]> = {
 export default function HowPage() {
   return (
     <Container className="py-14">
-      <p className="eyebrow text-brass">How NESTRA works</p>
+      <p className="eyebrow text-brass">How NUSTStore works</p>
       <h1 className="display mt-2 max-w-3xl text-6xl">Six services. One account. Clear steps.</h1>
-      <p className="mt-4 max-w-2xl text-[15px] text-stone">NESTRA uses structured requests instead of open chat. Every request has a status — pending, accepted, confirmed, completed — that both students can see, and the NESTRA team can step in if something goes wrong.</p>
+      <p className="mt-4 max-w-2xl text-[15px] text-stone">NUSTStore uses structured requests instead of open chat. Every request has a status — pending, accepted, confirmed, completed — that both students can see, and the NUSTStore team can step in if something goes wrong.</p>
       <div className="mt-14 space-y-16">
         {MODULE_ORDER.map((k, i) => (
           <section key={k} className={`grid items-center gap-8 lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
