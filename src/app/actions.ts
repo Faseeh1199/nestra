@@ -81,7 +81,7 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
   const allowlisted = (settings?.allowlisted_emails ?? []).includes(d.email);
   if (settings?.enforce_email_domains !== false && !allowlisted) {
     if (!domains.length) return { ok: false, error: "Registration is not open yet: the administrator hasn't set the accepted NUST e-mail domains." };
-    if (!domains.includes(domain)) return { ok: false, fieldErrors: { email: `Use your NUST e-mail (${domains.map((x) => "@" + x).join(", ")}).` } };
+    if (!domains.some((x) => domain === x || domain.endsWith(`.${x}`))) return { ok: false, fieldErrors: { email: `Use your NUST e-mail (ending in ${domains.map((x) => "@" + x).join(", ")}).` } };
   }
   const sb = (await getSupabase())!;
   const { password, email, ...meta } = d;
