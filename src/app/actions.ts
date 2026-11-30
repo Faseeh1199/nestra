@@ -93,8 +93,15 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
     email, password,
     options: { data: meta, emailRedirectTo: `${await siteUrl()}/auth/callback` },
   });
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, message: "Check your NUST inbox for a verification link to activate your account." };
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("database error")) return { ok: false, error: "This e-mail or registration number is already registered. Try signing in, or use “Forgot password”. If you think this is a mistake, contact support." };
+    if (m.includes("rate limit")) return { ok: false, error: "Too many sign-ups right now. Please try again in a few minutes." };
+    if (m.includes("invalid")) return { ok: false, fieldErrors: { email: "This e-mail address doesn't look right — check the spelling (e.g. student.nust.edu.pk)." } };
+    if (m.includes("already registered")) return { ok: false, error: "An account with this e-mail already exists. Try signing in." };
+    return { ok: false, error: error.message };
+  }
+  return { ok: true, message: "Check your inbox (and Spam/Junk) for a verification link to activate your account." };
 }
 
 export async function loginAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
