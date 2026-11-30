@@ -76,7 +76,11 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
   }
   // The accepted domains live in the database (editable in Admin → Settings) and are enforced again by a DB trigger.
   const sbSettings = (await getSupabase())!;
-  const { data: settings } = await sbSettings.from("platform_settings").select("allowed_email_domains,allowlisted_emails,enforce_email_domains").maybeSingle();
+  const { data: settings, error: settingsError } = await sbSettings.from("platform_settings").select("allowed_email_domains,allowlisted_emails,enforce_email_domains").maybeSingle();
+  if (settingsError) {
+    console.error("[register] cannot read platform_settings:", settingsError.message);
+    return { ok: false, error: "Sign-up is temporarily unavailable (the site can't read its settings). Please contact the administrator." };
+  }
   const domains: string[] = settings?.allowed_email_domains ?? [];
   const allowlisted = (settings?.allowlisted_emails ?? []).includes(d.email);
   if (settings?.enforce_email_domains !== false && !allowlisted) {
