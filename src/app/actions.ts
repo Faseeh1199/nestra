@@ -87,7 +87,10 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
     if (!domains.length) return { ok: false, error: "Registration is not open yet: the administrator hasn't set the accepted NUST e-mail domains." };
     if (!domains.some((x) => domain === x || domain.endsWith(`.${x}`))) return { ok: false, fieldErrors: { email: `Use your NUST e-mail (ending in ${domains.map((x) => "@" + x).join(", ")}).` } };
   }
-  const sb = (await getSupabase())!;
+  // Only CONFIRMED accounts hold a registration number (profiles are created on e-mail confirmation).
+  const { data: taken } = await sbSettings.rpc("registration_number_taken", { reg: d.registration_number });
+  if (taken === true) return { ok: false, fieldErrors: { registration_number: "This registration number is already registered. Sign in instead, or contact support if it isn't yours." } };
+  const sb = sbSettings;
   const { password, email, ...meta } = d;
   const { error } = await sb.auth.signUp({
     email, password,
@@ -95,7 +98,7 @@ export async function registerAction(_: ActionResult | null, fd: FormData): Prom
   });
   if (error) {
     const m = error.message.toLowerCase();
-    if (m.includes("database error")) return { ok: false, error: "This e-mail or registration number is already registered. Try signing in, or use “Forgot password”. If you think this is a mistake, contact support." };
+    if (m.includes("database error")) return { ok: false, error: "We couldn't create your account. Check that you're using an accepted NUST e-mail, or contact support." };
     if (m.includes("rate limit")) return { ok: false, error: "Too many sign-ups right now. Please try again in a few minutes." };
     if (m.includes("invalid")) return { ok: false, fieldErrors: { email: "This e-mail address doesn't look right — check the spelling (e.g. student.nust.edu.pk)." } };
     if (m.includes("already registered")) return { ok: false, error: "An account with this e-mail already exists. Try signing in." };
